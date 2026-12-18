@@ -149,7 +149,7 @@
     var target = parseFloat(n.getAttribute("data-count"));
     var dec = parseInt(n.getAttribute("data-decimals") || "0", 10);
     var pre = n.getAttribute("data-prefix") || "", suf = n.getAttribute("data-suffix") || "";
-    function show(v) { n.textContent = pre + v.toFixed(dec) + suf; }
+    function show(v) { n.textContent = pre + (dec ? v.toFixed(dec) : Math.round(v).toLocaleString("en-US")) + suf; }
     if (reduced) { show(target); return; }
     show(0);
     onVisible(n, function () {
