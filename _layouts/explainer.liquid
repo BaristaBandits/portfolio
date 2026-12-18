@@ -1,0 +1,44 @@
+---
+layout: default
+---
+{% comment %}
+  Plain-language research explainer layout.
+  Front matter:
+    xp_kicker   small label above the title (e.g. "ICML 2026 · Interpretability")
+    xp_lede     one-sentence summary shown under the title
+    xp_authors  author line
+    xp_links    list of {label, url}
+    xp_script   page-specific script under /assets/js/xp/ (optional)
+{% endcomment %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
+>
+<link rel="stylesheet" href="{{ '/assets/css/explainer.css' | relative_url }}?v=1">
+
+<div class="post xp">
+  <header class="xp-hero">
+    {% if page.xp_kicker %}<p class="xp-kicker">{{ page.xp_kicker }}</p>{% endif %}
+    <h1 class="xp-title">{{ page.title }}</h1>
+    {% if page.xp_lede %}<p class="xp-lede">{{ page.xp_lede }}</p>{% endif %}
+    {% if page.xp_authors %}<p class="xp-byline">{{ page.xp_authors }}</p>{% endif %}
+    {% if page.xp_links %}
+      <p class="xp-links">
+        {% for l in page.xp_links %}
+          <a class="xp-btn" href="{% if l.url contains '://' %}{{ l.url }}{% else %}{{ l.url | relative_url }}{% endif %}" target="_blank" rel="noopener">{{ l.label }}</a>
+        {% endfor %}
+      </p>
+    {% endif %}
+  </header>
+
+  <article class="xp-body">
+    {{ content }}
+  </article>
+</div>
+
+<script src="{{ '/assets/js/explainer.js' | relative_url }}?v=1"></script>
+{% if page.xp_script %}
+  <script src="{{ '/assets/js/xp/' | append: page.xp_script | relative_url }}?v=1"></script>
+{% endif %}
