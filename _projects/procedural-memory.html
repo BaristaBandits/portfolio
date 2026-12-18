@@ -1,0 +1,172 @@
+---
+layout: explainer
+title: From Trajectories to Workflows
+description: Online procedural memory abstraction for language agents.
+img: assets/img/workflow.png
+importance: -1
+category: research
+hide_description: true
+xp_kicker: "REALM 2026 (ACL workshop) · Language agents · Fujitsu Research internship"
+xp_lede: "AI assistants that learn from experience usually keep a diary of every attempt, so their memory never stops growing. We give the assistant one short how-to guide per kind of task and have it edit that guide after each attempt. Memory stays small, and the assistant does about as well."
+xp_authors: "Swathi Shree Narashiman, Ishan Jindal, Mahesh Chandran"
+xp_links:
+  - label: "ACL Anthology"
+    url: https://aclanthology.org/2026.realm-1.78/
+  - label: "PDF"
+    url: https://aclanthology.org/2026.realm-1.78.pdf
+xp_script: procedural-memory.js
+---
+
+<section class="xp-section">
+  <p>This project was conducted during my summer internship at Fujitsu Research of India, where I worked with Ishan Jindal and Mahesh Chandran on procedural memory for language agents.</p>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">In one minute</p>
+  <ul class="xp-tldr">
+    <li>An AI <strong>agent</strong> does chores in a text-based world, like "heat a mug and put it on the table". To improve over time, it saves notes about past attempts.</li>
+    <li>Most systems save <strong>one note per attempt</strong>. Heating a mug, a bowl and a plate are almost the same job, yet each gets its own note, so memory grows with every task.</li>
+    <li>We keep <strong>one guide per kind of task</strong> and rewrite it after every attempt. Success rates stay close to the note-per-attempt approach, while memory uses <strong>3.5× fewer tokens on average</strong>.</li>
+  </ul>
+  <div class="xp-stats">
+    <div class="xp-stat"><div class="n" data-count="3.5" data-decimals="1" data-suffix="×">3.5×</div><div class="l">less memory on average than saving every attempt</div></div>
+    <div class="xp-stat"><div class="n" data-count="9.1" data-decimals="1" data-suffix="×">9.1×</div><div class="l">largest saving, on the household benchmark</div></div>
+    <div class="xp-stat"><div class="n">80.0%</div><div class="l">household chores completed with our guides, vs 79.5% when saving every attempt (Qwen2.5-32B)</div></div>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">The setting</p>
+  <h2>An assistant that learns by doing chores</h2>
+  <p>A <span class="xp-term" data-def="A program built around a language model (like the ones behind chatbots) that reads what is happening, decides on an action, sees the result, and repeats until the task is done.">language agent</span> reads a description of a room, types an action such as "open cabinet 2" or "heat mug with microwave", reads what happened, and tries again until the task is done. The full record of one attempt, every action and every response, is called a <span class="xp-term" data-def="The complete step-by-step record of one attempt at a task: every action the agent took and everything the environment said back.">trajectory</span>.</p>
+  <p>The model itself is never retrained. Its only way to improve is to save useful notes and read them before the next task. Notes about <em>how to do things</em> are called <span class="xp-term" data-def="Memory of how to do things (procedures and skills), as opposed to memory of facts or of specific past events.">procedural memory</span>. Memory size is counted in <span class="xp-term" data-def="The small chunks of text (roughly three-quarters of a word each) that language models read. More tokens means more to read, store and search.">tokens</span>.</p>
+
+  <figure class="xp-fig" id="fig-pm-hero">
+    <div class="xp-fig-head"><span class="xp-phase"></span><button class="xp-replay" type="button">↻ Replay</button></div>
+    <div class="xp-stage"><svg viewBox="0 0 700 400" role="img" aria-label="Animation: tasks arrive one by one. On the left each task adds a new note, so the pile grows. On the right each task is merged into one of a few guides, so memory stays nearly flat."></svg></div>
+    <p class="xp-caption"><b>Figure 1.</b> Schematic. The same stream of tasks feeds two kinds of memory. Left: one note per attempt, as in earlier systems. Right: one guide per task family, edited after every attempt. The small charts at the bottom show the trend the paper measures (real curves are in the results below).</p>
+  </figure>
+
+  <div class="xp-analogy">
+    <p class="xp-label">Think of it like</p>
+    <p>Learning to cook. You could keep a diary entry for every time you made pasta: which pot, which stove, what went wrong. After a year the diary is huge and hard to search. Or you could keep one recipe card for pasta and add a line when you learn something ("don't add the salt too early"). The card stays one card.</p>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">The idea</p>
+  <h2>Keep one guide per kind of task, and keep editing it</h2>
+  <p>Many tasks differ only in small details. "Heat a mug", "heat a bowl" and "heat a plate" have different objects in different places, but the steps are the same: find it, take it, heat it in the microwave, put it down. We call each such group a <span class="xp-term" data-def="A group of tasks that share the same underlying steps but differ in details such as which object is involved or where it starts. Example: all the 'pick up, heat, and place' tasks.">task family</span>, and give each family a single written <strong>workflow</strong> with three parts: what is known about the environment, the steps, and cautions about past mistakes. Step through how a workflow is built and used:</p>
+
+  <div class="xp-steps" id="pm-steps">
+    <div class="xp-step" data-title="Summarise">
+      <p class="xp-step-kicker">After each attempt</p>
+      <h3>Boil the attempt down to what can be reused</h3>
+      <p>The agent's own language model reads the trajectory and writes a short summary: where objects were found, which appliance did the heating or cleaning, the steps that worked, and anything that went wrong. Details that will not repeat, like "drawer 3", become "drawer".</p>
+    </div>
+    <div class="xp-step" data-title="Merge">
+      <p class="xp-step-kicker">Consolidate</p>
+      <h3>Fold the summary into the family's workflow</h3>
+      <p>The summary is not saved as a new note. Instead it is merged into the existing workflow for that task family. New object locations are added to the list, duplicate knowledge is combined, and the steps are revised. The workflow gets better without getting much longer.</p>
+    </div>
+    <div class="xp-step" data-title="Learn from failure">
+      <p class="xp-step-kicker">Failures count too</p>
+      <h3>Turn mistakes into cautions</h3>
+      <p>Suppose the agent searched every cabinet for a mug, then started checking the same cabinets again until it ran out of time. Rather than storing that whole failed attempt, the workflow gains one line: <em>"Do not revisit locations already searched; try unexplored places first."</em> We compare two rules: update from every attempt, or update only from successful ones.</p>
+    </div>
+    <div class="xp-step" data-title="Use it">
+      <p class="xp-step-kicker">Next task</p>
+      <h3>Hand the right guide to the agent</h3>
+      <p>When a new task arrives, a classifier decides which family it belongs to and fetches that one workflow. The agent reads it alongside the task and acts. The language model's weights never change; all of the learning lives in the written workflows.</p>
+    </div>
+    <figure class="xp-fig" style="margin-top:14px">
+      <div class="xp-stage"><svg id="pm-steps-svg" viewBox="0 0 700 330" role="img" aria-label="Diagram of an attempt being summarised and merged into a workflow card with three sections: knowledge, steps and cautions"></svg></div>
+      <p class="xp-caption">Schematic of one workflow for the "clean an object and put it somewhere" family. The card text is shortened from a hand-written illustrative example in the paper's appendix, not a real system output.</p>
+    </figure>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">How we tested it</p>
+  <h2>Two text worlds, two language models</h2>
+  <p>We used two standard test environments. <strong>ALFWorld</strong> is a text version of a house with six kinds of chores (put something somewhere, clean it first, heat it, cool it, move two things, look at something under a lamp). <strong>ScienceWorld</strong> has 30 kinds of school-science tasks, such as measuring temperatures, building circuits or growing plants. We split ScienceWorld into an <em>Easy</em> set (new tasks very similar to ones seen before) and a <em>Difficult</em> set (less similar).</p>
+  <p>The agent ran on two language models, Qwen2.5-32B-Instruct and GPT-5.1-mini. We compared three setups: no memory, one note per attempt (a recent method called <span class="xp-term" data-def="A procedural-memory method from prior work (Fang et al.) that writes a separate workflow paragraph for each past attempt and adds it to a growing pool.">MemP</span>), and our workflows.</p>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">Results</p>
+  <h2>Much less memory, similar success</h2>
+  <p>As the agent works through the test tasks, the note-per-attempt memory keeps climbing, while the workflow memory stays nearly flat.</p>
+
+  <div class="xp-tabs">
+    <div class="xp-tab" data-title="Memory: ScienceWorld Easy">
+      <img src="{{ '/assets/img/research/procedural-memory/memory-growth-easy.png' | relative_url }}" alt="Memory size against task number on ScienceWorld Easy: MemP grows from about 22k to 33.1k tokens while TaskWF stays near 13k" loading="lazy" style="max-width:480px;width:100%;margin:0 auto;display:block;background:#fff;border-radius:8px">
+      <p class="xp-caption" style="padding:8px 0 0"><b>Paper figure.</b> Memory size while working through the ScienceWorld Easy tasks with Qwen2.5-32B-Instruct. Saving every attempt (MemP, blue) ends at 33.1k tokens; our workflows (TaskWF, orange) end at 13.0k, 2.6× fewer.</p>
+    </div>
+    <div class="xp-tab" data-title="Memory: ScienceWorld Difficult">
+      <img src="{{ '/assets/img/research/procedural-memory/memory-growth-difficult.png' | relative_url }}" alt="Memory size against task number on ScienceWorld Difficult: MemP grows to 34.0k tokens while TaskWF stays near 12.6k" loading="lazy" style="max-width:480px;width:100%;margin:0 auto;display:block;background:#fff;border-radius:8px">
+      <p class="xp-caption" style="padding:8px 0 0"><b>Paper figure.</b> The same on the ScienceWorld Difficult tasks: 34.0k tokens versus 12.6k, 2.7× fewer.</p>
+    </div>
+    <div class="xp-tab" data-title="Overview">
+      <img src="{{ '/assets/img/research/workflow-overview.png' | relative_url }}" alt="Overview figure from the paper comparing trajectory-level memory with workflow memory" loading="lazy">
+      <p class="xp-caption" style="padding:8px 0 0"><b>Paper figure.</b> Overview of the framework. Left: trajectory-level memory grows with interactions. Middle: tasks with different objects share the same procedure. Right: our workflows, each with environment knowledge (E), a procedure (P) and failure guidance (F).</p>
+    </div>
+  </div>
+
+  <h3>Explore the full results table</h3>
+  <p>Pick a language model and an update rule. Left: how well the agent did. Right: how big its memory was by the end.</p>
+  <figure class="xp-fig" id="pm-results">
+    <div class="xp-fig-head" style="flex-wrap:wrap;justify-content:flex-start;gap:16px;font-size:13.5px">
+      <span>Model:
+        <label><input type="radio" name="pm-model" value="0" checked> Qwen2.5-32B</label>
+        <label><input type="radio" name="pm-model" value="1"> GPT-5.1-mini</label>
+      </span>
+      <span>Update from:
+        <label><input type="radio" name="pm-policy" value="0" checked> every attempt</label>
+        <label><input type="radio" name="pm-policy" value="1"> successes only</label>
+      </span>
+    </div>
+    <div class="xp-stage"><svg id="pm-results-svg" viewBox="0 0 700 330" role="img" aria-label="Bar charts of task success and memory tokens for no memory, MemP and our workflows"></svg></div>
+    <p class="xp-caption"><b>Data from Table 1 of the paper</b> (mean of 3 runs). ALFWorld success rate is shown as a percentage; ScienceWorld reports a score out of 100. "No memory" uses zero memory tokens, so it is left out of the right panel.</p>
+  </figure>
+
+  <p>On the household chores (ALFWorld), the workflows match saving every attempt while using roughly 5–9× less memory. On ScienceWorld Easy they stay competitive with 1.3–2.6× less memory. Updating only from successful attempts helped most on ScienceWorld.</p>
+  <p><strong>Where it falls short.</strong> On ScienceWorld Difficult with GPT-5.1-mini, our workflows scored below using no memory at all (20.4 and 19.9 versus 23.5), while the note-per-attempt method stayed above it. We do not yet know why, and the paper leaves this open. The method also assumes tasks come in clearly defined families; open-ended agents would need to discover those groups on their own.</p>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">Why it matters</p>
+  <h2>How memory is written down matters, not just what is kept</h2>
+  <p>Work on agent memory usually focuses on what to store, how to find it and when to update it. This project shows that the <em>form</em> of the memory is also a design choice. Storing procedures instead of experiences makes memory grow with the number of distinct skills the agent has learned, not with the number of tasks it has attempted. People seem to work in a similar way: repeated experiences get folded into general patterns rather than stored one by one.</p>
+
+  <details class="xp-details">
+    <summary>For the curious: the precise formulation <span class="xp-pill">details</span></summary>
+    <div>
+      <p>Each task family <em>k</em> has one workflow</p>
+      <p class="xp-math">W<sub>k</sub> = (E<sub>k</sub>, P<sub>k</sub>, F<sub>k</sub>)</p>
+      <p>with environment knowledge E<sub>k</sub>, a high-level procedure P<sub>k</sub> and failure guidance F<sub>k</sub>. Given an interaction (q<sub>i</sub>, τ<sub>i</sub>, r<sub>i</sub>) of query, trajectory and reward, a builder prompt produces a task-level summary s<sub>i</sub> = B(q<sub>i</sub>, τ<sub>i</sub>, r<sub>i</sub>), and an update prompt merges it into the workflow:</p>
+      <p class="xp-math">W<sub>k</sub><sup>(i)</sup> = U(W<sub>k</sub><sup>(i−1)</sup>, s<sub>i</sub>, r<sub>i</sub>)</p>
+      <p>Two outcome-conditioned policies decide which interactions are used: <em>Vanilla</em> (every trajectory) and <em>Validation</em> (successful trajectories only). At test time a task classifier retrieves R(q<sub>i</sub>, M) and actions are sampled as a<sub>i</sub><sup>t</sup> ~ π<sub>θ</sub>(a | q<sub>i</sub>, o<sub>i</sub><sup>≤t</sup>, R(q<sub>i</sub>, M)) with θ fixed. The same backbone model does execution, summarisation and merging; retrieval uses jina-embeddings-v5-text-small.</p>
+      <p>Setup: workflows are cold-started from 300 ALFWorld trajectories (six task families) and 144 ScienceWorld trajectories (at most 10 per family), never used for evaluation, then updated online. ALFWorld is evaluated on its 140-task development test split. ScienceWorld tasks are split by embedding distance (FAISS, threshold 0.5) to the nearest cold-start example into 129 Easy and 123 Difficult tasks. All methods see the same task order; results are mean ± std over 3 runs. Memory size is the persistent memory tokenised with the backbone's tokenizer. Across all settings TaskWF uses 1.1–9.1× fewer memory tokens than MemP (3.5× on average), and needs a comparable or smaller number of interaction steps per task (e.g. 7.7–8.1 vs 10.1–10.8 steps on ScienceWorld with GPT-5.1-mini).</p>
+    </div>
+  </details>
+</section>
+
+<section class="xp-section xp-paper">
+  <p class="xp-label">Paper</p>
+  <p class="title">From Trajectories to Workflows: Online Procedural Memory Abstraction for Language Agents</p>
+  <p>Swathi Shree Narashiman, Ishan Jindal, Mahesh Chandran. Proceedings of the Second Workshop for REsearch on Agent Language Models (REALM 2026), pages 1144–1159. Work conducted during an internship at Fujitsu Research of India. <a href="https://aclanthology.org/2026.realm-1.78/">ACL Anthology</a> · <a href="https://aclanthology.org/2026.realm-1.78.pdf">PDF</a></p>
+  <div class="xp-bib"><pre>@inproceedings{narashiman-etal-2026-trajectories,
+  title     = {From Trajectories to Workflows: Online Procedural Memory Abstraction for Language Agents},
+  author    = {Narashiman, Swathi Shree and Jindal, Ishan and Chandran, Mahesh},
+  editor    = {Kamalloo, Ehsan and Gontier, Nicolas and Rozanov, Nikolai and Hashemzadeh, Maryam and Arora, Akhil},
+  booktitle = {Proceedings of the Second Workshop for REsearch on Agent Language Models (REALM 2026)},
+  month     = oct,
+  year      = {2026},
+  address   = {Budapest, Hungary},
+  publisher = {Association for Computational Linguistics},
+  url       = {https://aclanthology.org/2026.realm-1.78/},
+  pages     = {1144--1159},
+  isbn      = {979-8-89176-485-9}
+}</pre></div>
+</section>

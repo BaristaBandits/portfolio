@@ -1,0 +1,175 @@
+---
+layout: explainer
+title: Genre Steering for Music Generation
+description: Fine-grained Control over Music Generation with Activation Steering
+img: assets/img/research/music-genres.png
+importance: 5
+category: research
+hide_description: true
+xp_kicker: "arXiv 2025 · Music AI · AI Club, IIT Madras"
+xp_lede: "An AI that writes music can be nudged from one genre to another, say from rock to classical, by gently pushing on its internal signals while it plays. No retraining and no new instructions are needed, and listeners preferred the result to simply asking the AI for the new genre."
+xp_authors: "Swathi Narashiman, Pranay Mathur, Dipanshu Panda, Jayden Koshy Joe, Harshith M R, Anish Veerakumar, Aniruddh Krishna, Keerthiharan A"
+xp_links:
+  - label: "Listen to samples"
+    url: https://controllable-genre-fusion.github.io/
+  - label: "Paper (arXiv)"
+    url: https://arxiv.org/abs/2506.10225
+  - label: "PDF"
+    url: https://arxiv.org/pdf/2506.10225
+xp_script: music-steering.js
+---
+
+<section class="xp-section">
+  <p>This project was developed as part of research at the AI Club, IIT Madras.</p>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">In one minute</p>
+  <ul class="xp-tldr">
+    <li><strong>MusicGen</strong> is an AI model that writes music from a text description. Asking it to turn a rock clip into classical music with words alone works only so well.</li>
+    <li>We looked inside the model and found that each genre corresponds to a <strong>direction</strong> in its internal signals. Pushing the signals a little along the "classical" direction, while the music is being generated, moves the music toward classical.</li>
+    <li>In a listening test with 24 people, both trained musicians and casual listeners <strong>usually preferred the steered music</strong> over music made by changing the text prompt.</li>
+  </ul>
+  <div class="xp-stats">
+    <div class="xp-stat"><div class="n" data-count="24">24</div><div class="l">listeners in the blind A/B test (7 trained musicians, 17 non-musicians)</div></div>
+    <div class="xp-stat"><div class="n">74–81%</div><div class="l">of musicians' choices went to the steered version, across four genre changes</div></div>
+    <div class="xp-stat"><div class="n">60–73%</div><div class="l">of non-musicians' choices went to the steered version</div></div>
+  </div>
+  <div class="xp-analogy" style="background:var(--xp-panel)">
+    <p class="xp-label">Hear it yourself</p>
+    <p>The <a href="https://controllable-genre-fusion.github.io/" target="_blank" rel="noopener">demo page</a> plays side-by-side examples for each genre change (classical to electronic, electronic to jazz, jazz to rock, rock to classical): one made by prompting, one made by steering.</p>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">The setting</p>
+  <h2>How an AI writes music, one sliver at a time</h2>
+  <p>MusicGen does not write sheet music. It produces audio directly, as a long sequence of tiny compressed sound snippets called <span class="xp-term" data-def="Small units the model reads and writes. For MusicGen, each token is a compressed piece of audio a fraction of a second long, produced by an audio codec called EnCodec.">tokens</span>, predicting each one from those that came before. You can guide it with a text prompt such as "smooth jazz with a saxophone solo".</p>
+  <p>Inside, the model passes information from layer to layer along a running list of numbers called the <span class="xp-term" data-def="The main channel inside a transformer model. Every layer reads a list of numbers from it and adds its own contribution back. Changing these numbers changes what the model produces next.">residual stream</span>. You can think of that list as the coordinates of a point on a very high-dimensional map. Our question: is "genre" written somewhere on that map, and can we move the point to change it?</p>
+
+  <figure class="xp-fig" id="fig-ms-hero">
+    <div class="xp-fig-head"><span class="xp-phase"></span><button class="xp-replay" type="button">↻ Replay</button></div>
+    <div class="xp-stage"><svg viewBox="0 0 700 370" role="img" aria-label="Animation: music is generated chunk by chunk; inside the model a point on a genre map is pushed from the rock region toward the classical region, and the new chunks change colour"></svg></div>
+    <p class="xp-caption"><b>Figure 1.</b> Schematic. The real map has many more than two dimensions and the genre regions overlap; this cartoon shows the idea of nudging the model's internal state along a "genre direction" while it generates.</p>
+  </figure>
+
+  <div class="xp-analogy">
+    <p class="xp-label">Think of it like</p>
+    <p>A band improvising together. Shouting "play classical now!" (a new text prompt) can make them start a different song. Steering is more like the conductor gently leaning the players toward a classical style while they keep playing: the tempo and melody carry on, but the character of the music shifts.</p>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">The method</p>
+  <h2>Finding the genre direction, then pushing along it</h2>
+  <p>The approach borrows tools that researchers use to look inside chatbots, a field called <span class="xp-term" data-def="The study of how neural networks work on the inside: which internal signals represent which ideas, and how they combine.">interpretability</span>. Step through it:</p>
+
+  <div class="xp-steps" id="ms-steps">
+    <div class="xp-step" data-title="Listen in">
+      <p class="xp-step-kicker">Collect</p>
+      <h3>Record what the model "thinks" while hearing each genre</h3>
+      <p>We took 10-second clips from a public music dataset, 900 each of rock, classical, electronic and jazz. We fed each clip through MusicGen and recorded the residual stream at every layer. Each clip becomes a point on the map; at first we ignore which genre it came from.</p>
+    </div>
+    <div class="xp-step" data-title="Find the layer">
+      <p class="xp-step-kicker">Where is genre stored?</p>
+      <h3>Look for the layer where genres form clean groups</h3>
+      <p>For each layer, we let a clustering algorithm sort the points into four groups without being told the genres, then checked how well the groups matched the true genres. The layer with the best match is where genre is most clearly written down. The real result is in the "Genre map" tab below.</p>
+    </div>
+    <div class="xp-step" data-title="Train a probe">
+      <p class="xp-step-kicker">Find the direction</p>
+      <h3>A simple ruler that measures "how classical"</h3>
+      <p>At that layer we trained a <span class="xp-term" data-def="A very simple model (here, a single weighted sum) trained to read a property, such as genre, off a network's internal numbers. If a simple probe succeeds, the property is stored in a straightforward way.">linear probe</span>: a weighted sum of the numbers that tries to predict the genre. The probe's weights point in the direction that best separates the genres. We found that training it as a regression (minimising squared error) gave more useful directions.</p>
+    </div>
+    <div class="xp-step" data-title="Steer">
+      <p class="xp-step-kicker">Generate</p>
+      <h3>Nudge every new chunk along the direction</h3>
+      <p>While MusicGen generates, we add a scaled copy of the target genre's direction to the residual stream at that layer, then rescale. A single number, the <strong>steering strength</strong>, controls how hard we push. The model's weights are untouched, and the push can be switched off at any time.</p>
+    </div>
+    <figure class="xp-fig" style="margin-top:14px">
+      <div class="xp-stage"><svg id="ms-steps-svg" viewBox="0 0 700 320" role="img" aria-label="Scatter plot of clips on a two-dimensional map; points are coloured by genre, a probe direction is drawn, and a point is pushed from rock toward classical"></svg></div>
+      <p class="xp-caption">Schematic of the four steps on a made-up two-dimensional map. Real activations have far more dimensions.</p>
+    </figure>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">Try it</p>
+  <h2>What the steering strength does</h2>
+  <p>The push is a weighted average of where the model is now and where the genre direction points. Drag the slider to change the strength. At strength 1, the new state is an even mix of the two.</p>
+  <figure class="xp-fig" id="ms-toy">
+    <div class="xp-fig-head" style="flex-wrap:wrap;gap:12px">
+      <label for="ms-pair" style="font-size:13.5px;color:var(--xp-ink)">Genre change
+        <select id="ms-pair" style="font-size:13px;margin-left:6px">
+          <option value="0">Rock → Classical</option>
+          <option value="1">Classical → Electronic</option>
+          <option value="2">Electronic → Jazz</option>
+          <option value="3">Jazz → Rock</option>
+        </select>
+      </label>
+      <label for="ms-alpha" style="font-size:14px;color:var(--xp-ink);display:flex;align-items:center;gap:10px;flex:1;min-width:240px">
+        strength <input id="ms-alpha" type="range" min="0" max="1" step="0.05" value="0.6" style="flex:1"> <b id="ms-alpha-val" style="min-width:2.6em">0.60</b>
+      </label>
+    </div>
+    <div class="xp-stage"><svg id="ms-toy-svg" viewBox="0 0 700 280" role="img" aria-label="Vector diagram: the current state, the genre direction, and the steered state between them, with a bar showing how much of each is mixed in"></svg></div>
+    <p class="xp-caption">Illustration of the update h ← (h + α·r) / (1 + α) with two-dimensional arrows. The paper searched strengths between 0.3 and 1.0 (shaded on the bar) and treats the strength as a knob for the user rather than a fixed setting.</p>
+  </figure>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">Results</p>
+  <h2>Listeners and a computer judge both favoured steering</h2>
+  <p>We tested four genre changes, chosen so that every genre is steered away from once and toward once: classical → electronic, electronic → jazz, jazz → rock and rock → classical. Each steered clip was compared against a baseline made by prompting MusicGen with a description of the target genre. For the steered clips, the model received the same starting audio and <em>no</em> text prompt; the change came entirely from steering.</p>
+
+  <div class="xp-tabs">
+    <div class="xp-tab" data-title="Human listeners">
+      <div class="xp-stage" style="padding:0"><svg id="ms-pref-svg" viewBox="0 0 700 340" role="img" aria-label="Bar chart: share of trials in which listeners preferred the steered clip, by genre change and listener group"></svg></div>
+      <p class="xp-caption" style="padding:8px 0 0"><b>Data from Table II of the paper.</b> 24 listeners each heard 24 randomised pairs of 10-second clips (one prompted, one steered, order shuffled) and picked the one that better blended the two genres. 50% would mean no preference. All results are statistically significant (binomial test, p ≤ 0.003) except non-musicians on classical → electronic (59.5%, p = 0.069).</p>
+    </div>
+    <div class="xp-tab" data-title="Computer judge (CLAP)">
+      <div class="xp-stage" style="padding:0"><svg id="ms-clap-svg" viewBox="0 0 700 300" role="img" aria-label="Bar chart: change in target-genre CLAP score for steered and prompted clips, by genre change"></svg></div>
+      <p class="xp-caption" style="padding:8px 0 0"><b>Data from Table I of the paper.</b> <span class="xp-term" data-def="An AI model trained to match audio with text. Given a clip and the words 'rock' and 'classical', it scores how well each word describes the clip.">CLAP</span> scores how well a clip matches the name of the target genre. Bars show the average change from the original clip to the modified one; higher means a bigger move toward the target. Steering moved further in three of four cases. For electronic → jazz, the score fell under both methods, but less with steering.</p>
+    </div>
+    <div class="xp-tab" data-title="Genre map">
+      <img src="{{ '/assets/img/research/music-genres.png' | relative_url }}" alt="Jaccard similarity matrix between true genre classes and k-means clusters at layer 18" loading="lazy" style="max-width:520px;width:100%;margin:0 auto;display:block">
+      <p class="xp-caption" style="padding:8px 0 0"><b>Paper figure.</b> How well unsupervised clusters of the model's activations line up with the true genres, at the layer with the best match. Rows are true genres (0 classical, 1 electronic, 2 rock, 3 jazz), columns are clusters. The bright diagonal shows that each genre mostly lands in its own cluster, with some overlap (for example between electronic and jazz).</p>
+    </div>
+  </div>
+
+  <p>One caution from the paper: CLAP is a useful stand-in, but it probably responds to features that go along with genre, like timbre, tempo and rhythm, rather than to genre itself. That is why the listening study matters. The authors also describe it as a preliminary perceptual test rather than a full user study.</p>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">Why it matters</p>
+  <h2>A knob for musicians, not a new model</h2>
+  <p>Teaching a music model a new style usually means more training, which costs computing power and can make the model worse at other things. Steering is cheap by comparison: it only needs a probe trained on recorded activations, and it can be applied selectively, turned up, or turned off at generation time. Combined with MusicGen's text prompts, it gives both overall and moment-to-moment control. The project also explored related tasks such as timbre and style transfer, and steering attention-layer outputs as well as the residual stream.</p>
+
+  <details class="xp-details">
+    <summary>For the curious: the precise setup <span class="xp-pill">details</span></summary>
+    <div>
+      <p><strong>Model.</strong> MusicGen-small, an autoregressive transformer over EnCodec audio tokens, conditioned on T5 text embeddings through cross-attention. At each layer the residual stream h<sub>i</sub><sup>ℓ</sup> ∈ ℝ<sup>d</sup> is updated by attention and MLP blocks.</p>
+      <p><strong>Data.</strong> A subset of the Hugging Face <code>lewtun/music_genres</code> dataset (about 25,000 30-second clips, around 19 genres), cut into 10-second segments and filtered to rock, classical, electronic and jazz: 900 samples per class. Collecting residual-stream activations at all layers took about 1.5 hours on one A100 GPU.</p>
+      <p><strong>Layer selection.</strong> k-means clustering on each layer's activations, scored against the true labels with the Adjusted Rand Index and Normalized Mutual Information; the Jaccard matrix is shown for the layer with the highest ARI.</p>
+      <p><strong>Probe.</strong> A linear map trained on frozen activations with mean-squared-error loss:</p>
+      <p class="xp-math">ŷ = W<sub>ℓ</sub><sup>⊤</sup> h<sub>a</sub><sup>ℓ</sup> + b<sub>ℓ</sub></p>
+      <p><strong>Intervention.</strong> With a unit steering vector r<sup>ℓ</sup> taken from the probe weights, before the chosen layer:</p>
+      <p class="xp-math">h<sub>i</sub><sup>ℓ</sup> ← (h<sub>i</sub><sup>ℓ</sup> + α r<sup>ℓ</sup>) / (1 + α)</p>
+      <p>with α searched over [0.3, 1.0]. Interventions are applied only to the conditional residual stream.</p>
+      <p><strong>Evaluation.</strong> CLAP (<code>clap-htsat-unfused</code>) zero-shot classification over the two labels {source, target}; the reported quantity is CLAP(x<sub>modified</sub>, target) − CLAP(x<sub>original</sub>, target). Prompted baselines use genre-descriptive prompts adapted from the MusicGen demo page. Listening study: two-alternative forced choice, 24 participants (7 with ≥ 3 years of formal training, 17 without), 24 trials each, six pairs per transition drawn from a pool of 20 source samples, binomial test against 0.5.</p>
+    </div>
+  </details>
+</section>
+
+<section class="xp-section xp-paper">
+  <p class="xp-label">Paper</p>
+  <p class="title">Genre Controlled Music Generation via Activation Steering</p>
+  <p>Swathi Narashiman, Pranay Mathur, Dipanshu Panda, Jayden Koshy Joe, Harshith M R, Anish Veerakumar, Aniruddh Krishna, Keerthiharan A. arXiv:2506.10225 (2025; revised 2026). Research at the AI Club, IIT Madras. <a href="https://arxiv.org/abs/2506.10225">arXiv</a> · <a href="https://controllable-genre-fusion.github.io/">Demo page with audio samples</a></p>
+  <div class="xp-bib"><pre>@misc{panda2025musicgeneration,
+  title         = {Genre Controlled Music Generation via Activation Steering},
+  author        = {Swathi Narashiman and Pranay Mathur and Dipanshu Panda and Jayden Koshy Joe and Harshith M R and Anish Veerakumar and Aniruddh Krishna and Keerthiharan A},
+  year          = {2025},
+  eprint        = {2506.10225},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SD},
+  url           = {https://arxiv.org/abs/2506.10225}
+}</pre></div>
+</section>

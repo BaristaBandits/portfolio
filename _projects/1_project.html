@@ -1,0 +1,162 @@
+---
+layout: explainer
+title: Bachelor's Thesis
+description: Semantic Smoothing for Language Models via Distribution Estimation and Embeddings
+img: assets/img/1_proj.png
+importance: 1
+category: research
+hide_description: true
+xp_kicker: "Bachelor's thesis, IIT Madras · arXiv 2026 · Language models"
+xp_lede: "If a model has rarely seen the word “enormous” but has often seen “huge” and “big”, it can borrow what it knows about them. Semantic smoothing uses word meanings to fill the gaps in a language model's statistics, with a proof of how much this can help."
+xp_authors: "Haricharan Balasundaram, Swathi Shree Narashiman, Pranay Mathur, Andrew Thangaraj"
+xp_links:
+  - label: "Paper (arXiv)"
+    url: https://arxiv.org/abs/2605.07994
+  - label: "PDF"
+    url: https://arxiv.org/pdf/2605.07994
+  - label: "Thesis report"
+    url: /assets/pdf/bachelor_thesis_report.pdf
+  - label: "Slides"
+    url: /assets/pdf/bachelor_thesis_presentation.pdf
+  - label: "Code"
+    url: https://github.com/BaristaBandits/Distribution_Estimation
+xp_script: semantic-smoothing.js
+---
+
+<section class="xp-section">
+  <p>This project was completed as my Bachelor's Thesis at IIT Madras under the guidance of Prof. Andrew Thangaraj.</p>
+  <p class="xp-label">In one minute</p>
+  <ul class="xp-tldr">
+    <li>A simple language model predicts the next word by <strong>counting</strong> what followed the current word in its training text. For rare words the counts are thin, and word pairs it never saw get a probability of zero. Fixing this is called <strong>smoothing</strong>.</li>
+    <li>Our idea: words with <strong>similar meanings</strong> tend to be followed by similar words. So a rare word can <strong>borrow counts</strong> from its closest neighbours in meaning, as measured by word <em>embeddings</em>.</li>
+    <li>We prove when and how much borrowing helps, and test it on Wikipedia text. It consistently made predictions better, for example cutting <em>perplexity</em> (lower is better) from about <strong>700 to 520</strong> for a basic counting model.</li>
+  </ul>
+  <div class="xp-stats">
+    <div class="xp-stat"><div class="n">700 → 520</div><div class="l">perplexity of a basic counting model, before and after semantic smoothing (Word2Vec / GloVe meanings)</div></div>
+    <div class="xp-stat"><div class="n">240 → &lt;200</div><div class="l">the same model on GPT-2 tokens, using GPT-2's word meanings</div></div>
+    <div class="xp-stat"><div class="n">310 → 295</div><div class="l">even Kneser–Ney, a strong classic method, improves</div></div>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">The setting</p>
+  <h2>Guessing the next word by counting</h2>
+  <p>The oldest kind of <span class="xp-term" data-def="A program that gives a probability to every possible next word, given the words so far.">language model</span> works like this: to guess the word after “enormous”, look through a big pile of text, find every “enormous”, and count what came next. If “amount” followed it 2 times out of 3, guess “amount” with probability 2/3.</p>
+  <p>This breaks down for rare words. With only a few sightings, the counts are noisy, and every word that never happened to follow gets probability zero, even sensible ones like “crowd” or “house”. Methods that fix this are called <span class="xp-term" data-def="Any rule that moves a little probability from words seen often to words seen rarely or never, so no reasonable word is ruled out.">smoothing</span>. Classic smoothing borrows from simpler statistics, such as how common each word is overall. We borrow from <strong>words that mean something similar</strong>.</p>
+  <p>To know which words are similar, we use <span class="xp-term" data-def="A list of numbers (a point in space) for each word, learned from text so that words used in similar ways end up close together. Word2Vec, GloVe and GPT-2 all provide them.">embeddings</span>: every word becomes a point on a map, and words used in similar ways sit close together.</p>
+
+  <figure class="xp-fig" id="fig-ss-hero">
+    <div class="xp-fig-head"><span class="xp-phase"></span><button class="xp-replay" type="button">↻ Replay</button></div>
+    <div class="xp-stage"><svg viewBox="0 0 700 340" role="img" aria-label="Animation: a rare word's patchy next-word counts are blended with the counts of nearby words on a meaning map"></svg></div>
+    <p class="xp-caption"><b>Figure 1.</b> Semantic smoothing for one rare word. Left: a map of word meanings. Right: the model's guess for the next word. <b>Schematic</b> with made-up numbers; real embeddings have hundreds of dimensions, not two.</p>
+  </figure>
+
+  <div class="xp-analogy">
+    <p class="xp-label">Think of it like</p>
+    <p>Picking a restaurant that has only two reviews. You might also look at reviews of very similar places nearby, trusting them more the more similar they are. Once the new place has hundreds of reviews of its own, you mostly ignore the others. Semantic smoothing makes this trade-off precise.</p>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">The idea</p>
+  <h2>Why borrowing works, in three steps</h2>
+  <p>The paper backs the idea with theory. First, it shows that a model's overall error on new text (its <span class="xp-term" data-def="A standard score for language models: roughly, how many words the model is hesitating between on average. Lower is better.">perplexity</span>) splits into a part no model can remove plus <strong>one separate error for each context word</strong>. So each word's next-word guess can be improved on its own. Then:</p>
+
+  <div class="xp-steps" id="steps-ss">
+    <div class="xp-step" data-title="Count alone">
+      <p class="xp-step-kicker">Option A</p>
+      <h3>Use only this word's own counts</h3>
+      <p>With few sightings, the guess is poor. The error shrinks steadily as the word is seen more often: roughly, it goes like <em>(number of possible next words) ÷ (number of sightings)</em>. Rare words sit at the bad, left end of this line.</p>
+    </div>
+    <div class="xp-step" data-title="Borrow">
+      <p class="xp-step-kicker">Option B</p>
+      <h3>Use a similar word's guess instead</h3>
+      <p>We prove that if two words are close on the meaning map, their next-word probabilities are also close, by an amount set by the distance between them. Copying a neighbour's guess has an error of about that distance, call it <em>Δ</em>. It is flat: it does not improve with more sightings, because the neighbour is never exactly the same word.</p>
+    </div>
+    <div class="xp-step" data-title="Blend">
+      <p class="xp-step-kicker">The best of both</p>
+      <h3>Mix the two, with the right dial setting</h3>
+      <p>We show that a weighted mix of the word's own counts and the neighbour's guess gets an error no worse than <strong>the smaller of the two</strong>, up to a constant. We also prove that, in a basic case, no method can do better by more than a constant factor.</p>
+    </div>
+    <div class="xp-step" data-title="Many neighbours">
+      <p class="xp-step-kicker">In practice</p>
+      <h3>Borrow from several neighbours at once</h3>
+      <p>With several similar words, each gets a weight: closer neighbours, and neighbours that were themselves seen often, count more. The error then follows whichever source is best. In experiments we used up to 50 neighbours per word.</p>
+    </div>
+    <figure class="xp-fig" style="margin-top:14px">
+      <div class="xp-stage"><svg id="svg-ss-steps" viewBox="0 0 700 300" role="img" aria-label="Error versus number of sightings: own counts fall, a neighbour's error is flat, and the blend follows the lower of the two"></svg></div>
+      <p class="xp-caption">Error of each strategy against how often the word was seen, both on log scales. <b>Schematic</b> of the paper's bounds; the specific numbers are illustrative.</p>
+    </figure>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">Try it</p>
+  <h2>Blend a rare word with its neighbour</h2>
+  <p>Here is a small simulation. A word has a true next-word distribution (the outlines). We see it only a few times, and we have a neighbour whose distribution is similar but not identical. Move the sliders and watch which guess lands closest to the truth. The number under each panel is the <span class="xp-term" data-def="Kullback–Leibler divergence: a measure of how far one probability distribution is from another. 0 means identical. It is the error measure used throughout the paper.">KL error</span>: smaller is better.</p>
+  <figure class="xp-fig" id="fig-ss-toy">
+    <div class="xp-fig-head" style="flex-wrap:wrap;gap:6px 18px">
+      <label for="ss-n" style="font-size:14px;color:var(--xp-ink);display:flex;align-items:center;gap:8px;flex:1;min-width:240px">
+        times seen <input id="ss-n" type="range" min="0" max="100" step="1" value="40" style="flex:1"> <b id="ss-n-val" style="min-width:2.4em">10</b>
+      </label>
+      <label for="ss-s" style="font-size:14px;color:var(--xp-ink);display:flex;align-items:center;gap:8px;flex:1;min-width:240px">
+        neighbour difference <input id="ss-s" type="range" min="0" max="1" step="0.01" value="0.4" style="flex:1"> <b id="ss-s-val" style="min-width:2.4em">0.40</b>
+      </label>
+    </div>
+    <div class="xp-stage"><svg id="svg-ss-toy" viewBox="0 0 700 270" role="img" aria-label="Three bar charts: own counts, neighbour, and blend, each compared against the true distribution"></svg></div>
+    <p class="xp-caption"><b>Illustration</b> with simulated data over 8 possible next words. The blend weights follow the paper's recipe (each source weighted by 1 ÷ its estimated error); here the neighbour's distance is known exactly, whereas in the paper it is estimated from embedding distances. The blend usually lands close to the better of the two guesses, and often beats both.</p>
+  </figure>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">Results</p>
+  <h2>It helps on simulated data and on Wikipedia</h2>
+  <p><strong>Simulated data.</strong> We first built an artificial “language” with 100 words where groups of words truly share the same next-word statistics, and gave each word a 10-number embedding. Semantic smoothing beat the classic methods (add-constant, Jelinek–Mercer and Kneser–Ney) and came close to the best possible score even with little training data.</p>
+  <p><strong>Real text.</strong> We then used 100,000 training sentences and 10,000 test sentences from WikiText-103, a collection of Wikipedia articles. We applied semantic smoothing to two standard <span class="xp-term" data-def="A model that predicts the next word from only the one word before it.">bigram models</span>, using word meanings from Word2Vec, GloVe and GPT-2. In every setting, perplexity went down as more neighbours were used. No effort was made to tune for the lowest possible numbers: the goal was to show the effect.</p>
+
+  <div class="xp-tabs">
+    <div class="xp-tab" data-title="Simulated data">
+      <img src="{{ '/assets/img/research/semantic-smoothing/synthetic.png' | relative_url }}" alt="Perplexity versus number of training samples on synthetic Markov data for several smoothing methods" loading="lazy" style="max-width:560px;width:100%;margin:0 auto;display:block">
+      <p class="xp-caption" style="padding:8px 0 0"><b>From the paper.</b> Perplexity against amount of training data on the simulated language. Semantic smoothing with 5 or 10 neighbours (orange, green) stays close to the lower bound (light blue line) while the classic methods need far more data.</p>
+    </div>
+    <div class="xp-tab" data-title="Wikipedia: add-constant">
+      <img src="{{ '/assets/img/research/semantic-smoothing/add-constant.png' | relative_url }}" alt="Perplexity versus number of synonyms for add-constant bigram models with GloVe and Word2Vec embeddings" loading="lazy" style="max-width:560px;width:100%;margin:0 auto;display:block">
+      <p class="xp-caption" style="padding:8px 0 0"><b>From the paper.</b> A basic add-constant counting model on WikiText-103. Perplexity falls from about 700 with no neighbours (m = 0) to about 520 with 50 neighbours. The theoretical lower bound for this data is 33.51.</p>
+    </div>
+    <div class="xp-tab" data-title="Wikipedia: Kneser–Ney">
+      <img src="{{ '/assets/img/research/semantic-smoothing/kneser-ney.png' | relative_url }}" alt="Perplexity versus number of synonyms for Kneser-Ney bigram models" loading="lazy" style="max-width:560px;width:100%;margin:0 auto;display:block">
+      <p class="xp-caption" style="padding:8px 0 0"><b>From the paper.</b> Kneser–Ney, a much stronger starting point, still improves: from about 310 to 295 with 50 neighbours.</p>
+    </div>
+    <div class="xp-tab" data-title="GPT-2 meanings">
+      <img src="{{ '/assets/img/research/semantic-smoothing/gpt2.png' | relative_url }}" alt="Perplexity versus number of synonyms with GPT-2 embeddings and tokenization" loading="lazy" style="max-width:560px;width:100%;margin:0 auto;display:block">
+      <p class="xp-caption" style="padding:8px 0 0"><b>From the paper.</b> Using GPT-2's tokens and embeddings: about 240 to under 200 for add-constant (blue), and about 164 to 160 for Kneser–Ney (orange).</p>
+    </div>
+  </div>
+
+  <details class="xp-details">
+    <summary>For the curious: the precise statements <span class="xp-pill">math</span></summary>
+    <div>
+      <p><strong>Perplexity decomposition.</strong> For a test sequence v and a k-gram model M with conditional estimates p̂<sub>M</sub>(·|c),</p>
+      <p class="xp-math">log PPL = Σ<sub>c</sub> p<sub>v</sub>(c) H(p<sub>v</sub>(·|c)) + Σ<sub>c</sub> p<sub>v</sub>(c) D<sub>KL</sub>(p<sub>v</sub>(·|c) ‖ p̂<sub>M</sub>(·|c))</p>
+      <p>The first term does not depend on the model, so smoothing becomes a separate distribution-estimation problem under KL loss for each context c.</p>
+      <p><strong>Embeddings to KL proximity.</strong> If next-word probabilities are a softmax of L-Lipschitz functions of the context embedding f<sub>c</sub>, up to an error ε in the logits, then</p>
+      <p class="xp-math">D<sub>KL</sub>(P(·|c) ‖ P(·|c̃)) ≤ 2L ‖f<sub>c</sub> − f<sub>c̃</sub>‖<sub>2</sub> + 4ε</p>
+      <p><strong>Estimation with side information.</strong> Given n samples from π on d symbols, and a known distribution π̃ with D<sub>KL</sub>(π ‖ π̃) ≤ Δ, the interpolation estimator α·π̂ + (1 − α)·π̃ (π̂ the optimal add-constant estimate) has worst-case expected KL risk at most min((d − 1)/2n + o(1/n), Δ). For uniform π̃ there is a matching lower bound of order min(Δ, d/n). With m neighbours, weights are a soft-min over each source's loss proxy; when π̃ itself is estimated from n<sub>0</sub> samples, the neighbour's proxy becomes Δ + log(1 + d<sub>0</sub>/n<sub>0</sub>) + log 2.</p>
+      <p><strong>Experimental choices.</strong> Δ between words is estimated as 5‖e<sub>w</sub> − e<sub>w̃</sub>‖<sub>1</sub>; the number of distinct next words is estimated with a Chebyshev-polynomial estimator; weights use φ(x) = 1/x. Embeddings: Word2Vec (300 dimensions), GloVe (100) and GPT-2 (768). Vocabulary: 66,753 words with word-level tokens, 27,007 with GPT-2 tokens.</p>
+    </div>
+  </details>
+</section>
+
+<section class="xp-section xp-paper">
+  <p class="xp-label">Paper</p>
+  <p class="title">Semantic Smoothing for Language Models via Distribution Estimation and Embeddings</p>
+  <p>Haricharan Balasundaram, Swathi Shree Narashiman, Pranay Mathur, Andrew Thangaraj (2026). <a href="https://arxiv.org/abs/2605.07994">arXiv:2605.07994</a> · <a href="{{ '/assets/pdf/bachelor_thesis_report.pdf' | relative_url }}">Thesis report</a> · <a href="{{ '/assets/pdf/bachelor_thesis_presentation.pdf' | relative_url }}">Presentation slides</a></p>
+  <div class="xp-bib"><pre>@misc{balasundaram2026semanticsmoothing,
+  title         = {Semantic Smoothing for Language Models via Distribution Estimation and Embeddings},
+  author        = {Balasundaram, Haricharan and Narashiman, Swathi Shree and Mathur, Pranay and Thangaraj, Andrew},
+  year          = {2026},
+  eprint        = {2605.07994},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.IT}
+}</pre></div>
+</section>

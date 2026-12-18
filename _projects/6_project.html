@@ -1,0 +1,166 @@
+---
+layout: explainer
+title: RFconstruct
+description: 3D Shape Reconstruction using Commercial mmWave Radars
+img: assets/img/research/radar-overview.png
+importance: 6
+category: research
+hide_description: true
+xp_kicker: "BMVC 2025 · Radar · Self-driving cars"
+xp_lede: "Cameras and laser scanners struggle in fog, snow and sandstorms. Radar keeps working, but it only sees a few scattered dots. RFconstruct turns those dots into complete 3D shapes of cars, bikes and people."
+xp_authors: "Samah Hussein, Junfeng Guan, Swathi Shree Narashiman, Saurabh Gupta, Haitham Hassanieh"
+xp_links:
+  - label: "BMVC 2025 Paper (PDF)"
+    url: https://bmva-archive.org.uk/bmvc/2025/assets/papers/Paper_399/paper.pdf
+xp_script: rfconstruct.js
+---
+
+<section class="xp-section">
+  <p class="xp-label">In one minute</p>
+  <ul class="xp-tldr">
+    <li>A self-driving car needs to know the <strong>shape</strong> of what is around it. Cameras and <span class="xp-term" data-def="A laser scanner that measures distance by timing pulses of light. It gives very detailed 3D pictures but, like a camera, is blinded by fog, snow and dust.">LiDAR</span> give detailed pictures but fail in fog, smog, snowstorms and sandstorms. Radar signals pass straight through.</li>
+    <li>The catch: car radars see the world as a <strong>sparse sprinkle of dots</strong>, and shiny car bodies reflect most of the signal away, so whole parts of a car are simply missing.</li>
+    <li>RFconstruct fixes this in three moves: <strong>two radars at right angles</strong> to get height as well as width, <strong>stacking snapshots</strong> taken as the car drives past, and a <strong>neural network</strong> that fills in the rest of the shape. It works for cars, bikes and pedestrians.</li>
+  </ul>
+  <div class="xp-stats">
+    <div class="xp-stat"><div class="n" data-count="2000" data-suffix="×">2000×</div><div class="l">how much coarser a car radar's vertical vision can be compared with cameras and LiDAR (about 100× horizontally)</div></div>
+    <div class="xp-stat"><div class="n" data-count="2.01" data-decimals="2" data-suffix=" cm">2.01 cm</div><div class="l">average shape error of the fine-tuned system, the lowest of all methods compared (Chamfer distance)</div></div>
+    <div class="xp-stat"><div class="n">41,168</div><div class="l">training examples, generated from 2,573 3D models of cars, bikes and people</div></div>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">The setting</p>
+  <h2>Why radar sees so little</h2>
+  <p>A <span class="xp-term" data-def="Millimetre-wave radar: sends out radio waves with wavelengths of a few millimetres (here 77 GHz) and listens for echoes. Already common in cars for cruise control and collision warning.">mmWave radar</span> sends out radio waves and listens for echoes. Each echo becomes a dot in 3D space, and the collection of dots is called a <span class="xp-term" data-def="A set of 3D points, each marking a spot where the sensor detected a surface. The more points, the more detailed the shape.">point cloud</span>. Radar has two big problems compared with a camera or LiDAR:</p>
+  <ul>
+    <li><strong>It is blurry.</strong> A typical car radar can tell left from right only roughly, and up from down hardly at all.</li>
+    <li><strong>Cars act like mirrors.</strong> Radio waves bounce off smooth metal the way light bounces off a mirror. Most echoes fly off in other directions and never come back, so large parts of a car stay invisible. Engineers call this <span class="xp-term" data-def="Mirror-like reflection: the wave bounces off at the same angle it arrived, instead of scattering in all directions.">specular</span> reflection.</li>
+  </ul>
+  <figure class="xp-fig">
+    <div class="xp-stage"><img src="{{ '/assets/img/research/radar-overview.png' | relative_url }}" alt="Four 3D plots: a sparse radar point cloud of a scene with a car, bike and person; a baseline reconstruction; the RFconstruct reconstruction; and the ground truth shapes" loading="lazy"></div>
+    <p class="xp-caption"><b>Real data (paper, Fig. 1).</b> (a) What the radar actually measures for a scene with a car (blue), a bike (green) and a person (red). (b) An existing shape-completion method, PCN. (c) RFconstruct. (d) The true shapes.</p>
+  </figure>
+
+  <figure class="xp-fig" id="rf-fig-hero">
+    <div class="xp-fig-head"><span class="xp-phase"></span><button class="xp-replay" type="button">↻ Replay</button></div>
+    <div class="xp-stage"><svg viewBox="0 0 700 370" role="img" aria-label="Animation: a radar drives past a parked car, collecting a few blurry echoes; two radars fuse their echoes into sharp dots; snapshots pile up as the radar moves; a network fills in the full car outline"></svg></div>
+    <p class="xp-caption"><b>Figure 2.</b> The whole pipeline in one cartoon. Blue streaks: the normal radar knows left–right well but not height. Orange streaks: the radar turned on its side knows height but not left–right. Where they agree, we get a sharp dot. Schematic: the geometry and dots are illustrative, not measured data.</p>
+  </figure>
+
+  <div class="xp-analogy">
+    <p class="xp-label">Think of it like</p>
+    <p>Walking past a parked car at night with a torch. From any one spot, you only see a few bright glints where the paint happens to face you. Keep walking and the glints from different spots add up. Your brain does the rest: because you know what cars look like, a handful of glints is enough to picture the whole car.</p>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">The method</p>
+  <h2>From a few dots to a full shape, in three moves</h2>
+
+  <div class="xp-steps" id="rf-steps">
+    <div class="xp-step" data-title="Two radars">
+      <p class="xp-step-kicker">Move 1 · Hardware</p>
+      <h3>Turn a second radar on its side</h3>
+      <p>A radar's antennas sit in a row, which makes it good at telling left from right but poor at telling up from down. Getting both from one radar would need a huge, expensive square grid of antennas. Instead, we mount <strong>two ordinary radars, one rotated by 90°</strong>. One measures horizontal position well, the other measures height well.</p>
+      <p>To combine them we have to match each echo in one radar with the same echo in the other. Echoes from the same object are at the same distance and have similar strength, so we pair them from strongest to weakest.</p>
+    </div>
+    <div class="xp-step" data-title="Stack snapshots">
+      <p class="xp-step-kicker">Move 2 · Data processing</p>
+      <h3>Stack snapshots as the car drives past</h3>
+      <p>Each snapshot sees only the parts of the object that happen to reflect back at that moment. As our car drives on, different parts light up. But every snapshot is taken from a different spot, so the dots do not line up by themselves.</p>
+      <p>An <span class="xp-term" data-def="Measuring how far and in which direction a vehicle has moved, for example from wheel sensors or a motion sensor.">odometry</span> sensor records exactly where the radar was for each snapshot. We shift and rotate every snapshot back to a common position and merge them, giving a much denser point cloud.</p>
+    </div>
+    <div class="xp-step" data-title="Fill in the shape">
+      <p class="xp-step-kicker">Move 3 · Machine learning</p>
+      <h3>Let a neural network complete the shape</h3>
+      <p>Even after stacking, parts are missing. A neural network with an <span class="xp-term" data-def="A network in two halves: the encoder squeezes the input into a compact summary; the decoder expands that summary back into a full output.">encoder-decoder</span> design reads the partial dots, summarises them into a compact description of the shape, and then draws a complete object: first a rough outline, then a detailed one with 16,384 points.</p>
+      <p>During training, a small extra classifier asks the network to also say whether it is looking at a car, a bike or a person. This pushes it to learn features that tell the classes apart. A second version, trained on objects at many positions and angles, works without being told where the object's box is.</p>
+    </div>
+    <div class="xp-step" data-title="Training data">
+      <p class="xp-step-kicker">Behind the scenes</p>
+      <h3>Teaching it without much real radar data</h3>
+      <p>No public radar dataset matches this two-radar setup, and recording real data is slow. So we built training data from 3D computer models: <strong>2,573 shapes</strong> of cars, bikes and people. Each was turned into 8 simulated radar scans and 8 deliberately damaged copies that mimic radar's gaps and noise, <strong>41,168 examples</strong> in total.</p>
+      <p>The model was then fine-tuned and tested on real radar recordings of 162 cars, 91 bikes and 52 people, with true shapes scanned using an iPhone's camera and LiDAR.</p>
+    </div>
+    <figure class="xp-fig" style="margin-top:14px">
+      <div class="xp-stage"><svg id="rf-svg-method" viewBox="0 0 700 280" role="img" aria-label="Diagram of the current step"></svg></div>
+      <p class="xp-caption" id="rf-method-cap">Schematic.</p>
+    </figure>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">Results</p>
+  <h2>How well does it work?</h2>
+  <p>We compared the reconstructed shapes with the true shapes using two standard scores, both measured in centimetres, where <strong>lower is better</strong>: <span class="xp-term" data-def="For every point in one shape, find the closest point in the other shape, and average those distances (in both directions). Measures how well the two surfaces overlap.">Chamfer distance</span> and <span class="xp-term" data-def="Pairs every point in one shape with exactly one point in the other and averages the distances. Stricter than Chamfer distance about getting the spread of points right.">Earth Mover's distance</span>. Pick a score and a setting:</p>
+
+  <figure class="xp-fig" id="rf-fig-bars">
+    <div class="xp-fig-head" style="flex-wrap:wrap;gap:8px">
+      <span style="display:flex;gap:6px;flex-wrap:wrap;font-size:14px">
+        <button class="xp-replay" type="button" id="rf-m-cd">Chamfer</button>
+        <button class="xp-replay" type="button" id="rf-m-emd">Earth Mover's</button>
+      </span>
+      <span style="display:flex;gap:6px;flex-wrap:wrap;font-size:14px">
+        <button class="xp-replay" type="button" id="rf-s-box">Object box known</button>
+        <button class="xp-replay" type="button" id="rf-s-nobox">No box given</button>
+      </span>
+    </div>
+    <div class="xp-stage"><svg id="rf-svg-bars" viewBox="0 0 700 300" role="img" aria-label="Bar chart of mean reconstruction error for each method"></svg></div>
+    <p class="xp-caption"><b>Real data (paper, Table 1).</b> Mean error in cm on real radar test data. "Object box known" means every method is told where the object is and which way it faces. The medoid baseline (the single most typical training shape of the right class) needs both the class and the box, so it has no score without a box.</p>
+  </figure>
+
+  <p>In detail: before fine-tuning and with the box known, RFconstruct beats the three neural-network methods on Earth Mover's distance but trails AdaPoinTr slightly on Chamfer distance, and the simple medoid baseline beats it on both. Without a box it is well ahead of every other method. After fine-tuning on a small amount of real radar data, it has the lowest error in every setting.</p>
+
+  <div class="xp-tabs">
+    <div class="xp-tab" data-title="On the street">
+      <img src="{{ '/assets/img/research/rfconstruct/results-street.png' | relative_url }}" alt="Three street scenes: fused radar point clouds, RFconstruct reconstructions, and camera images" loading="lazy">
+      <p class="xp-caption" style="padding:8px 0 0"><b>Real data (paper, Fig. 2).</b> Left: radar dots after fusion and stacking. Middle: RFconstruct's completed shapes. Right: a camera image of the scene. Colour shows height; background buildings are filtered out.</p>
+    </div>
+    <div class="xp-tab" data-title="Against other methods">
+      <img src="{{ '/assets/img/research/rfconstruct/baselines.png' | relative_url }}" alt="Grid comparing radar input, PCN, AdaPoinTr, ODGNet, RFconstruct, RFconstruct without boxes, and ground truth for six objects" loading="lazy">
+      <p class="xp-caption" style="padding:8px 0 0"><b>Real data (paper, Fig. 5).</b> Each column is one object (a person, bikes and motorbikes, cars). Top row: radar input. Blue rows: RFconstruct, with and without box information. Bottom row: the true shape.</p>
+    </div>
+    <div class="xp-tab" data-title="Fine-tuning">
+      <img src="{{ '/assets/img/research/rfconstruct/finetune.png' | relative_url }}" alt="Grid of radar inputs, coarse and fine outputs before and after fine-tuning, and ground truth" loading="lazy">
+      <p class="xp-caption" style="padding:8px 0 0"><b>Real data (paper, Fig. 6).</b> Randomly chosen test objects. For each model you can see the rough first draft (coarse) and the detailed final shape (fine). Fine-tuning on real radar data sharpens the result.</p>
+    </div>
+    <div class="xp-tab" data-title="The hardware">
+      <img src="{{ '/assets/img/research/rfconstruct/temporal-fusion.png' | relative_url }}" alt="Stacked point clouds from the horizontal radar, the vertical radar and both fused, a photo of the scene, and photos of the radar rig on a robot and on a car" loading="lazy">
+      <p class="xp-caption" style="padding:8px 0 0"><b>Real data (paper, Fig. 4).</b> Stacked snapshots from (a) the normal radar only, (b) the rotated radar only and (c) both fused, for the parked car in (d). (e, f) The two radars mounted on a small robot and on the side of a car.</p>
+    </div>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">Limits</p>
+  <h2>What it cannot do yet</h2>
+  <p>RFconstruct was trained on objects that stand still. Stacking snapshots assumes the object does not move between them, so in the demo video moving cars, people and bikes sometimes look smeared. Handling moving objects, for example by using the radar's ability to measure speed, is left for future work. More research is also needed on robustness and on how well the system generalises.</p>
+
+  <details class="xp-details">
+    <summary>For the curious: technical details <span class="xp-pill">details</span></summary>
+    <div>
+      <p><strong>Hardware.</strong> Two 77 GHz TI MMWCAS cascaded MIMO radars, one rotated by 90°, plus a ZED 2i depth camera with an IMU on the same moving platform (a TurtleBot3 for the evaluation data, or the side of a car). A horizontal 1D array of N elements achieves the azimuth resolution of an N × N 2D array; the vertical radar does the same for elevation.</p>
+      <p><strong>Fusion.</strong> For each range bin, targets detected by each radar are sorted by reflected power and associated from strongest to weakest until the power discrepancy exceeds 3 dB. Each frame's points are then transformed by the synchronised odometry pose (translation and rotation) into a common frame and merged.</p>
+      <p><strong>Network.</strong> Built on PCN. A PointNet encoder with max-pooling yields a global shape feature; an MLP classifier on this feature is used only in the training loss. The decoder first produces a coarse point cloud; nearest-neighbour correspondence between the coarse points and the partial input then gathers local per-point features, which are concatenated with the coarse points, the global feature and a 2D grid and passed through a shared MLP to produce 16,384 output points.</p>
+      <p class="xp-math">L = w<sub>cls</sub> · CE(class) + w<sub>c</sub> · EMD(coarse, GT) + w<sub>f</sub> · CD(fine, GT)</p>
+      <p><strong>Training.</strong> 2,573 shapes from ShapeNet and the CAESAR human dataset (1,697 cars, 396 bikes and motorbikes, 480 humans), 8 ray-traced simulated and 8 geometrically perturbed synthetic inputs each (41,168 total). Trained for 340 epochs; fine-tuned on 80% of the real TurtleBot data and tested on the remaining 20%, with no test objects seen in training. Ground truth comes from PolyCam scans using an iPhone's LiDAR and camera.</p>
+      <p><strong>Ablations (mean CD / EMD in cm, box known).</strong> Full model 3.52 / 11.7; without the classifier 4.2 / 12.3; trained on simulated radar data only 4.62 / 14.1; geometric augmentation only 4.09 / 12.53. Class-specific models gave only marginal and inconsistent gains over the single model trained on all classes.</p>
+    </div>
+  </details>
+</section>
+
+<section class="xp-section xp-paper">
+  <p class="xp-label">Paper</p>
+  <p class="title">3D Shape Reconstruction from Autonomous Driving Radars</p>
+  <p>Samah Hussein, Junfeng Guan, Swathi Shree Narashiman, Saurabh Gupta, Haitham Hassanieh. British Machine Vision Conference (BMVC 2025), Sheffield, United Kingdom. <a href="https://bmva-archive.org.uk/bmvc/2025/assets/papers/Paper_399/paper.pdf" target="_blank">BMVC 2025 Paper</a></p>
+  <p>This project was conducted during my Summer@EPFL research internship at the SENS Lab, EPFL under the guidance of Prof. Haitham Al Hassanieh.</p>
+  <div class="xp-bib"><pre>@inproceedings{rfconstruct2025,
+  title     = {3D Shape Reconstruction from Autonomous Driving Radars},
+  author    = {Hussein, Samah and Guan, Junfeng and Narashiman, Swathi Shree and Gupta, Saurabh and Hassanieh, Haitham},
+  booktitle = {British Machine Vision Conference (BMVC 2025)},
+  year      = {2025},
+  month     = {nov},
+  url       = {https://bmva-archive.org.uk/bmvc/2025/assets/papers/Paper_399/paper.pdf}
+}</pre></div>
+</section>

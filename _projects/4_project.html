@@ -1,0 +1,164 @@
+---
+layout: explainer
+title: AlphaZip
+description: Neural Network-Enhanced Lossless Text Compression
+img: assets/img/research/alphazip-architecture.png
+importance: 4
+category: research
+hide_description: true
+xp_kicker: "arXiv preprint (2024) · Data compression"
+xp_lede: "A language model is good at guessing the next word. AlphaZip turns those good guesses into smaller files: instead of storing the words, it stores how far down the model's list of guesses each real word was."
+xp_authors: "Swathi Shree Narashiman, Nitin Chandrachoodan · IIT Madras"
+xp_links:
+  - label: "Paper (arXiv)"
+    url: https://arxiv.org/abs/2409.15046
+  - label: "PDF"
+    url: https://arxiv.org/pdf/2409.15046
+  - label: "Code"
+    url: https://github.com/Swathi-Shree-Narashiman/AlphaZip
+xp_script: alphazip.js
+---
+
+<section class="xp-section">
+  <p>This project was conducted at IIT Madras under the guidance of Prof. Nitin Chandrachoodan.</p>
+  <p class="xp-label">In one minute</p>
+  <ul class="xp-tldr">
+    <li>Zip-style tools shrink text by spotting <strong>repeated letters and phrases</strong>. They have no idea what the text means.</li>
+    <li>AlphaZip lets a language model (GPT-2) read the text and guess each next piece. It writes down a <strong>rank</strong> for each real piece: 0 if the model's top guess was right, 1 if its second guess was right, and so on. Good guesses give a long list of <strong>mostly zeros</strong>.</li>
+    <li>A standard compressor (gzip or Brotli) then packs that list of small numbers. On books from Project Gutenberg this made files about <strong>57% smaller than gzip alone</strong> could, and bigger or more specialised models did even better.</li>
+  </ul>
+  <div class="xp-stats">
+    <div class="xp-stat"><div class="n" data-count="2.20" data-decimals="2" data-suffix="×">2.20×</div><div class="l">average shrinking by gzip alone on the test books</div></div>
+    <div class="xp-stat"><div class="n" data-count="3.47" data-decimals="2" data-suffix="×">3.47×</div><div class="l">average shrinking by GPT-2 ranks + gzip on the same books</div></div>
+    <div class="xp-stat"><div class="n" data-count="4.65" data-decimals="2" data-suffix="×">4.65×</div><div class="l">best result: a small specialised GPT-2 + Brotli, on a passage of <em>Alice in Wonderland</em></div></div>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">The setting</p>
+  <h2>What it means to compress text without losing anything</h2>
+  <p>A compressor turns a file into a shorter one. <span class="xp-term" data-def="Compression where the original can be rebuilt exactly, letter for letter. Text needs this: a single wrong character can change the meaning.">Lossless</span> compression means you can always get the exact original back. We measure success with the <span class="xp-term" data-def="Original size divided by compressed size. A ratio of 3 means the compressed file is one third as big. Higher is better.">compression ratio</span>: a ratio of 3 means the file became three times smaller.</p>
+  <p>Classic tools like <span class="xp-term" data-def="A widely used compressor. It replaces repeated chunks of text with short references back to an earlier copy, then gives frequent symbols shorter codes.">gzip</span> look for repetition. But text is predictable in deeper ways. After “Once upon a”, almost anyone would guess “time”. A <span class="xp-term" data-def="A computer program trained on large amounts of text to predict the next piece of text. GPT-2 is an openly available one.">language model</span> makes exactly this kind of guess, and that predictability is what AlphaZip exploits.</p>
+
+  <figure class="xp-fig" id="fig-az-hero">
+    <div class="xp-fig-head"><span class="xp-phase"></span><button class="xp-replay" type="button">↻ Replay</button></div>
+    <div class="xp-stage"><svg viewBox="0 0 700 330" role="img" aria-label="Animation: the model guesses each next word, the position of the real word in its guess list is written down as a rank, and the mostly-zero ranks compress much better than the text"></svg></div>
+    <p class="xp-caption"><b>Figure 1.</b> How AlphaZip works, one word at a time. The guess lists and ranks are an <b>illustration</b>, not real GPT-2 output. The two bars at the end use real averages from the paper: gzip alone shrinks the test books 2.20×, GPT-2 ranks + gzip shrink them 3.47×.</p>
+  </figure>
+
+  <div class="xp-analogy">
+    <p class="xp-label">Think of it like</p>
+    <p>Two friends who know each other very well, texting. Instead of typing a whole sentence, one sends “your first guess, first guess, second guess, first guess”. Because the other friend thinks the same way, they can rebuild the sentence exactly. The better they know each other, the more of the message is just “first guess”, and the shorter it gets.</p>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">The method</p>
+  <h2>Four steps from text to a smaller file</h2>
+  <p>AlphaZip splits the job in two. The language model's only task is to <strong>find the predictability</strong> in the text. A well-known compressor then <strong>squeezes it out</strong>. Step through the pipeline:</p>
+
+  <div class="xp-steps" id="steps-az">
+    <div class="xp-step" data-title="Split">
+      <p class="xp-step-kicker">Step 1</p>
+      <h3>Cut the text into tokens</h3>
+      <p>Language models do not read letters one at a time. GPT-2 cuts text into <span class="xp-term" data-def="The small pieces of text a language model works with: often a whole word, sometimes part of a word or a punctuation mark.">tokens</span>, which are whole words or common pieces of words. Each token has a number in the model's dictionary.</p>
+    </div>
+    <div class="xp-step" data-title="Guess">
+      <p class="xp-step-kicker">Step 2</p>
+      <h3>Let the model rank every possible next token</h3>
+      <p>For each position, the model looks at a fixed-size window of the preceding text (size 100 in our experiments) and gives every token in its dictionary a probability. Sorting these from most to least likely gives a ranked list of guesses.</p>
+    </div>
+    <div class="xp-step" data-title="Rank">
+      <p class="xp-step-kicker">Step 3</p>
+      <h3>Write down where the real token was</h3>
+      <p>If the real next token is the model's top guess, write 0. If it is the second guess, write 1, and so on. The ranks are written out as plain text, separated by dots. A good model produces lots of zeros and small numbers.</p>
+    </div>
+    <div class="xp-step" data-title="Squeeze">
+      <p class="xp-step-kicker">Step 4</p>
+      <h3>Hand the ranks to a standard compressor</h3>
+      <p>A list like “0.0.1.0.3.2.0” is very repetitive, which is exactly what gzip and Brotli are good at shrinking. To decompress, you run the same model again: at each step, the rank tells you which of its guesses to pick.</p>
+    </div>
+    <figure class="xp-fig" style="margin-top:14px">
+      <div class="xp-stage"><svg id="svg-az-pipe" viewBox="0 0 700 250" role="img" aria-label="The AlphaZip pipeline: split into tokens, model guesses, write rank, standard compressor"></svg></div>
+      <p class="xp-caption">The AlphaZip pipeline with a toy example. Schematic; the guess list is illustrative.</p>
+    </figure>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">Try it</p>
+  <h2>Better guesses, fewer bits</h2>
+  <p>Why do good guesses help? A compressor can use short codes for common symbols. If almost every rank is 0, there is very little <span class="xp-term" data-def="A measure of surprise, in bits. Predictable data has low entropy and can be stored in fewer bits; random data has high entropy.">information</span> left to store. Drag the slider to change how often the model's top guess is right.</p>
+  <figure class="xp-fig" id="fig-az-toy">
+    <div class="xp-fig-head">
+      <label for="az-q" style="font-size:14px;color:var(--xp-ink);display:flex;align-items:center;gap:10px;width:100%">
+        top guess right <input id="az-q" type="range" min="0.1" max="0.95" step="0.01" value="0.6" style="flex:1"> <b id="az-q-val" style="min-width:3em">60%</b>
+      </label>
+    </div>
+    <div class="xp-stage"><svg id="svg-az-toy" viewBox="0 0 700 270" role="img" aria-label="Bar chart of how often each rank appears, a sample rank list, and the minimum bits per token"></svg></div>
+    <p class="xp-caption"><b>Illustration.</b> Simulated ranks, assuming each worse guess is less likely by the same factor. The paper found real rank counts fall off in a similar way (see “Rank counts” below). “Bits per token” is the theoretical minimum for this pattern, not what gzip actually achieves.</p>
+  </figure>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">Results</p>
+  <h2>What we found</h2>
+  <p>We compressed the first 10,000 characters of many books from the Project Gutenberg collection, and compared against gzip on its own.</p>
+  <ul>
+    <li><strong>Plain GPT-2 already beats gzip.</strong> On 8 works each by Lord Byron, W.B. Yeats, Abraham Lincoln and Winston Churchill, gzip shrank the text 2.20× on average. GPT-2 (124 million <span class="xp-term" data-def="The adjustable numbers inside a neural network that are set during training. More parameters usually means a bigger, more capable, but slower model.">parameters</span>) ranks + gzip shrank it 3.47×.</li>
+    <li><strong>Bigger models compress better, but slower.</strong> Going from the smallest GPT-2 to the largest (1.5 billion parameters) raised the average ratio from 3.36× to 3.67×, about 72% better than gzip. Compression time grew roughly in proportion to model size.</li>
+    <li><strong>Specialising the model helps.</strong> Further training GPT-2 on 15 books by one author improved compression of that author's other work by about 8%, and of other authors by about 3.6–6.2%. <span class="xp-term" data-def="Training a small 'student' model to imitate a large 'teacher' model, so you get much of the teacher's skill at a fraction of the cost.">Knowledge distillation</span> from the largest GPT-2 into the smallest gave similar gains.</li>
+    <li><strong>The best case.</strong> A small GPT-2 distilled from the largest one and trained on part of <em>Alice in Wonderland</em> reached 4.65× with Brotli on a passage of that book: 47% better than the untrained small model and 35% better than the large teacher.</li>
+    <li><strong>Brotli beats gzip</strong> as the final step, by about 20% in our test.</li>
+  </ul>
+
+  <div class="xp-tabs">
+    <div class="xp-tab" data-title="Rank counts">
+      <img src="{{ '/assets/img/research/alphazip/rank-distribution.png' | relative_url }}" alt="How often each rank occurs for two test files: rank 0 occurs most, then counts fall off quickly" loading="lazy" style="max-width:560px;width:100%;margin:0 auto;display:block">
+      <p class="xp-caption" style="padding:8px 0 0"><b>From the paper.</b> How often each rank occurred in two test files. Rank 0 (the top guess was right) is by far the most common, and the counts fall off steeply.</p>
+    </div>
+    <div class="xp-tab" data-title="Bigger models">
+      <img src="{{ '/assets/img/research/alphazip/ratio-vs-size.png' | relative_url }}" alt="Compression ratio for four files across four GPT-2 sizes, increasing with model size" loading="lazy" style="max-width:560px;width:100%;margin:0 auto;display:block">
+      <p class="xp-caption" style="padding:8px 0 0"><b>From the paper.</b> Compression ratio for four files with GPT-2 small, medium, large and XL. Every file compresses better with a bigger model.</p>
+    </div>
+    <div class="xp-tab" data-title="Time cost">
+      <img src="{{ '/assets/img/research/alphazip/time-vs-size.png' | relative_url }}" alt="Time to compress four files across four GPT-2 sizes, increasing with model size" loading="lazy" style="max-width:560px;width:100%;margin:0 auto;display:block">
+      <p class="xp-caption" style="padding:8px 0 0"><b>From the paper.</b> The price: time to compress the same four files grows with model size, from under a minute to almost ten minutes for the slowest file.</p>
+    </div>
+    <div class="xp-tab" data-title="Full architecture">
+      <img src="{{ '/assets/img/research/alphazip-architecture.png' | relative_url }}" alt="Block diagram of the AlphaZip architecture" loading="lazy">
+      <p class="xp-caption" style="padding:8px 0 0"><b>From the paper.</b> The complete AlphaZip architecture: tokenizer, transformer, rank computation and a standard compressor.</p>
+    </div>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">Limits</p>
+  <h2>Where it struggles</h2>
+  <p>The method is only as good as the model's guesses. GPT-2 learned mostly from English. On 100,000 characters of French, plain GPT-2 + gzip was only slightly better than gzip (2.69× vs 2.51×). On Hindi it made the file <strong>bigger</strong> (ratio 0.36), because Hindi text breaks into many more tokens and the model guesses it poorly. GPT-2 models already trained on French or Hindi fixed this, reaching 4.51× and 3.37× with Brotli.</p>
+  <p>Specialising does not always help either: a model distilled on Shakespeare did no better, or slightly worse, on two later authors. And running a large model is far slower than gzip. A compiler called XLA made this practical: compressing a test file with the smallest GPT-2 took about 71 seconds with XLA, against roughly 15 minutes without.</p>
+
+  <details class="xp-details">
+    <summary>For the curious: definitions and setup <span class="xp-pill">details</span></summary>
+    <div>
+      <p><strong>Rank.</strong> For context x<sub>&lt;i</sub>, the model gives a distribution p(· | x<sub>&lt;i</sub>) over its vocabulary. Sorting the vocabulary by decreasing probability, the rank r<sub>i</sub> is the position of the true token x<sub>i</sub>, with the most probable token at rank 0. The rank sequence is written as ASCII, separated by '.', and passed to gzip (level 9) or Brotli (level 11).</p>
+      <p class="xp-math">compression ratio = uncompressed size / compressed size &nbsp;&nbsp;·&nbsp;&nbsp; bpc = compressed bits / number of characters</p>
+      <p><strong>Setup.</strong> GPT-2 family models (124M, 355M, 774M, 1.5B parameters), context window of size 100, one prediction per token (no batching of predictions). Test inputs are the first 10,000 characters of each book from the Gutenberg corpus; multilingual tests use 100,000 characters from the OPUS corpus. Fine-tuning and distillation used a learning rate of 5e-7; the distillation teacher is GPT-2 XL (1.5B) and the student GPT-2 (124M). Average bits per character with plain GPT-2 + gzip was 2.35 over the four authors.</p>
+      <p><strong>Speed.</strong> With TensorFlow XLA just-in-time compilation, average compression times for same-size test files were 70.94 s (GPT-2), 147.44 s (GPT-2 medium) and 229.79 s (GPT-2 large), compared with roughly 15, 30 and 60 minutes without XLA. XLA needs a fixed input shape, which is why the context window is fixed.</p>
+    </div>
+  </details>
+</section>
+
+<section class="xp-section xp-paper">
+  <p class="xp-label">Paper</p>
+  <p class="title">AlphaZip: Neural Network-Enhanced Lossless Text Compression</p>
+  <p>Swathi Shree Narashiman, Nitin Chandrachoodan (2024). <a href="https://arxiv.org/abs/2409.15046">arXiv:2409.15046</a> · <a href="https://github.com/Swathi-Shree-Narashiman/AlphaZip">Code on GitHub</a></p>
+  <div class="xp-bib"><pre>@misc{narashiman2024alphazip,
+  title         = {AlphaZip: Neural Network-Enhanced Lossless Text Compression},
+  author        = {Narashiman, Swathi Shree and Chandrachoodan, Nitin},
+  year          = {2024},
+  eprint        = {2409.15046},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.IT}
+}</pre></div>
+</section>

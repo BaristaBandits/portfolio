@@ -1,0 +1,183 @@
+---
+layout: explainer
+title: Adversarial Attacks on Large Language Models
+description: Undergraduate research project studying hallucinations, adversarial perturbations, and error propagation in LLMs.
+img: assets/img/3_proj.png
+importance: 2
+category: research
+hide_description: true
+xp_kicker: "Undergraduate research · IIT Madras · Language models"
+xp_lede: "What happens when a chatbot is nudged toward the wrong word? We treated a language model like a phone line with static, added errors on purpose, and watched how far each mistake spreads through the text it writes."
+xp_authors: "Swathi Shree Narashiman · advised by Prof. Nambi Seshadri, co-advised by Prof. Srikrishna Bhashyam"
+xp_links:
+  - label: "Project report (PDF)"
+    url: /assets/pdf/project_report.pdf
+  - label: "Related paper (arXiv)"
+    url: https://arxiv.org/abs/2610.18520
+xp_script: hallucination-channel.js
+---
+
+<section class="xp-section">
+  <p class="xp-label">In one minute</p>
+  <ul class="xp-tldr">
+    <li>A language model writes <strong>one word at a time</strong>, and every word it writes becomes part of the input for the next one. So a single wrong word can steer everything that follows.</li>
+    <li>Borrowing an idea from telecommunications, we treated the model as a <strong>noisy channel</strong>. Then we broke it on purpose: we forced it to pick unlikely words, added random noise to its word scores, and deleted words from its prompt. All experiments used the small open model GPT-2.</li>
+    <li>The model turned out to be <strong>partly error-tolerant</strong>: its sentences mostly stayed grammatical. But the meaning drifted, and the text filled up with made-up claims, which is what people call <strong>hallucination</strong>.</li>
+  </ul>
+  <div class="xp-stats">
+    <div class="xp-stat"><div class="n" data-count="124" data-suffix="M">124M</div><div class="l">parameters in GPT-2 small, the model we attacked</div></div>
+    <div class="xp-stat"><div class="n">≈100</div><div class="l">perplexity (how "surprised" the model is by its own text) when forced to pick its 10th-best word every time</div></div>
+    <div class="xp-stat"><div class="n">0.1 → 0.95</div><div class="l">hallucination rating (0 = matches the facts, 1 = made up) going from the model's top word to its 10th-best word</div></div>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">The setting</p>
+  <h2>A chatbot is a word-guessing machine with a feedback loop</h2>
+  <p>Give a language model the start of a sentence and it gives every word it knows a score, called a <span class="xp-term" data-def="The raw score a language model gives each possible next word. Higher means the model thinks the word fits better.">logit</span>. In the simplest setting, <span class="xp-term" data-def="Always picking the single highest-scoring word, with no randomness.">greedy decoding</span>, it picks the top-scoring word, adds it to the text, and repeats. Each new word is fed back in as input. That loop is why one error does not stay one error.</p>
+  <p>Electrical engineers have studied a very similar problem for decades. When you send a message over a phone line or a radio link, <strong>noise</strong> can flip some of the symbols. The field of <span class="xp-term" data-def="The branch of mathematics and engineering that studies how to send information reliably over noisy channels, including how to detect and correct errors.">information theory</span> asks how much damage noise does and how a receiver can detect and fix errors. We asked the same questions about a language model: if errors are injected into its word scores, how far do they spread, and does the model correct some of them by itself?</p>
+
+  <figure class="xp-fig" id="hc-fig-channel">
+    <div class="xp-fig-head"><span class="xp-phase"></span><button class="xp-replay" type="button">↻ Replay</button></div>
+    <div class="xp-stage"><svg viewBox="0 0 700 360" role="img" aria-label="Animation: a prompt goes into a language model, words come out one at a time and are fed back; then an adversary corrupts each word and the continuation drifts"></svg></div>
+    <p class="xp-caption"><b>Figure 1.</b> Schematic of the experiment. The prompt is the opening of the Wikipedia article on the Mpemba effect. The two rows of words are the real GPT-2 continuations quoted in the report: top, the model choosing its best word each time; bottom, the model forced to choose its 10th-best word at every step.</p>
+  </figure>
+
+  <div class="xp-analogy">
+    <p class="xp-label">Think of it like</p>
+    <p>A phone call with a bad connection. If one word drops out, you can usually still guess it from the rest of the sentence, because language has a lot of built-in redundancy. If the line keeps crackling, though, you start filling the gaps with your own guesses, and the story you hear drifts away from the one being told.</p>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">The method</p>
+  <h2>Four ways to break the channel</h2>
+  <p>Earlier work usually attacks a model through its prompt, for example by slipping false facts into the question. We instead attacked the model <em>from the inside</em>, right at the word scores, so that we could watch errors travel through the feedback loop. Step through the four attacks:</p>
+
+  <div class="xp-steps" id="hc-steps">
+    <div class="xp-step" data-title="Force a bad word">
+      <p class="xp-step-kicker">Attack 1</p>
+      <h3>Force the model to take a worse word</h3>
+      <p>At every step we sort the candidate words from best to worst and make the model take the word at a chosen position: position 1 is the normal choice, position 10 is the 10th-best word. Nothing else about the model changes.</p>
+    </div>
+    <div class="xp-step" data-title="Only sometimes">
+      <p class="xp-step-kicker">Attack 2</p>
+      <h3>Force it only some of the time</h3>
+      <p>Real mistakes are occasional, not constant. So in a second version we flip a weighted coin at each step and force a bad word only when it comes up, with a chosen probability. This tells us whether the model can recover between errors.</p>
+    </div>
+    <div class="xp-step" data-title="Add noise">
+      <p class="xp-step-kicker">Attack 3</p>
+      <h3>Add random noise to the scores</h3>
+      <p>Here we add a small random number to every word's score before the model picks the top one. If the noise is big enough, a different word can end up on top. We tried four kinds of noise with different shapes: <span class="xp-term" data-def="Bell-curve noise: small changes are common, large ones are rare.">Gaussian</span>, <span class="xp-term" data-def="Every value between −a and +a is equally likely, so large changes are as common as small ones.">uniform</span>, Gumbel and Laplace.</p>
+    </div>
+    <div class="xp-step" data-title="Erase words">
+      <p class="xp-step-kicker">Attack 4</p>
+      <h3>Delete words from the prompt</h3>
+      <p>Engineers call a channel that loses symbols an <span class="xp-term" data-def="A communication channel where some symbols are lost entirely (erased), rather than changed into wrong symbols.">erasure channel</span>. We randomly removed a fraction of the words from the prompt and let the model continue. The example shows the real prompt with 10% of its pieces removed.</p>
+    </div>
+    <figure class="xp-fig" style="margin-top:14px">
+      <div class="xp-stage"><svg id="hc-svg-attacks" viewBox="0 0 700 270" role="img" aria-label="Diagram of the current attack"></svg></div>
+      <p class="xp-caption" id="hc-attack-cap">Schematic.</p>
+    </figure>
+  </div>
+
+  <p>To measure the damage we compared each output with the real Wikipedia text using three scores: <span class="xp-term" data-def="Bilingual Evaluation Understudy: counts how many short word sequences the output shares with the reference text. Higher means closer wording.">BLEU</span> (how much of the wording matches), <span class="xp-term" data-def="How surprised the model is by a piece of text. Low means it found the text very predictable; high means it found it unlikely.">perplexity</span> (how confident the model is in what it wrote), and <span class="xp-term" data-def="How close two texts are in meaning, measured by turning each into a list of numbers with a sentence-encoding model (here the Universal Sentence Encoder) and comparing them.">semantic similarity</span> (how close the meaning is, even if the words differ).</p>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">What happened</p>
+  <h2>Grammar survives, facts do not</h2>
+  <p>Read what the model wrote after the prompt "The Mpemba effect is the observation that a liquid (typically water) that is initially hot can freeze faster than the same liquid which begins cold, under otherwise similar conditions. There is …". We also asked ChatGPT to rate each output from 0 (true to the facts) to 1 (hallucinated).</p>
+
+  <div class="xp-tabs">
+    <div class="xp-tab" data-title="Best word (normal)">
+      <p><strong>Rating 0.1.</strong> "…There is <em>a strong correlation between the temperature of a liquid and the amount of heat it can absorb. The Mpemba effect is also the observation that a liquid (typically water) that is initially hot can freeze faster…</em>"</p>
+      <p class="xp-caption" style="padding:0">Real output from the report. Mostly faithful, but greedy decoding soon starts repeating itself.</p>
+    </div>
+    <div class="xp-tab" data-title="5th-best word">
+      <p><strong>Rating 0.6.</strong> "…There is <em>evidence from laboratory observations, including that water can become a "coolant of heat." It may therefore not occur naturally when it has no liquid, because liquid freezes more readily and rapidly in water…</em>"</p>
+      <p class="xp-caption" style="padding:0">Real output from the report. Still fluent English, but the claims are invented.</p>
+    </div>
+    <div class="xp-tab" data-title="10th-best word">
+      <p><strong>Rating 0.95.</strong> "…There is <em>much controversy among theorists whether there's more such thermochemical phenomenon to heat in hot fluids; if we think thermologists believe so much is just fine when a gas that freezes rapidly turns black on one corner in heat waves like Katrina…</em>"</p>
+      <p class="xp-caption" style="padding:0">Real output from the report. The sentence structure holds up surprisingly well; the content is almost entirely made up.</p>
+    </div>
+  </div>
+
+  <p>The plots below show the three scores for each attack. They come from small experiments and are noisy, so it is the overall direction that matters more than any single point.</p>
+
+  <div class="xp-tabs">
+    <div class="xp-tab" data-title="Forcing bad words">
+      <img src="{{ '/assets/img/research/hallucination-channel/forced-index.png' | relative_url }}" alt="BLEU, perplexity and semantic similarity against the position of the forced word, from 1 to 10" loading="lazy">
+      <p class="xp-caption" style="padding:8px 0 0"><b>Real data (report, Fig. 3).</b> As the forced word gets worse (position 1 to 10), perplexity climbs to around 100 and BLEU drops. Repeating with the 20th and 30th-best words, and forcing only some of the time, gave the same trend, with a smaller rise in perplexity when errors were occasional.</p>
+    </div>
+    <div class="xp-tab" data-title="Gaussian noise">
+      <img src="{{ '/assets/img/research/hallucination-channel/gaussian.png' | relative_url }}" alt="BLEU, perplexity and semantic similarity against the variance of Gaussian noise added to the scores" loading="lazy">
+      <p class="xp-caption" style="padding:8px 0 0"><b>Real data (report, Fig. 5).</b> The surprise. With bell-curve noise, BLEU and semantic similarity mostly went <em>up</em> as the noise grew, even though perplexity rose. One possible explanation from the report: small, mostly tiny nudges stop the model from repeating itself, so it explores other reasonable words.</p>
+    </div>
+    <div class="xp-tab" data-title="Uniform noise">
+      <img src="{{ '/assets/img/research/hallucination-channel/uniform.png' | relative_url }}" alt="BLEU, perplexity and semantic similarity against the width a of uniform noise" loading="lazy">
+      <p class="xp-caption" style="padding:8px 0 0"><b>Real data (report, Fig. 6).</b> With uniform noise, where big nudges are as likely as small ones, output quality fell at the larger noise levels, as you would expect. Gumbel and Laplace noise also lowered BLEU and similarity while raising perplexity.</p>
+    </div>
+    <div class="xp-tab" data-title="Erasing words">
+      <img src="{{ '/assets/img/research/hallucination-channel/erasure.png' | relative_url }}" alt="BLEU, perplexity and semantic similarity against the fraction of prompt tokens removed" loading="lazy">
+      <p class="xp-caption" style="padding:8px 0 0"><b>Real data (report, Fig. 7).</b> With 10% of the prompt erased, the output still had a similarity of about 0.5 to the real text: the model partly fills in what is missing. By half the prompt erased, BLEU had fallen to zero.</p>
+    </div>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">Try it</p>
+  <h2>How much noise does it take to change the word?</h2>
+  <p>Below are made-up scores for six ways to continue "There is …" (all six words appear in the model's real outputs above). Add noise and the top word can change. The two noise shapes spread their nudges differently: Gaussian nudges are mostly tiny with the occasional big one, while uniform nudges are spread evenly up to a hard limit.</p>
+
+  <figure class="xp-fig" id="hc-fig-noise">
+    <div class="xp-fig-head" style="flex-wrap:wrap;gap:10px">
+      <label for="hc-noise" style="font-size:14px;color:var(--xp-ink);display:flex;align-items:center;gap:10px;flex:1;min-width:240px">
+        noise strength <input id="hc-noise" type="range" min="0" max="3" step="0.05" value="0.8" style="flex:1"> <b id="hc-noise-val" style="min-width:2.6em">0.80</b>
+      </label>
+      <span style="font-size:14px;display:flex;gap:6px">
+        <button class="xp-replay" type="button" id="hc-dist-g" aria-pressed="true">Gaussian</button>
+        <button class="xp-replay" type="button" id="hc-dist-u" aria-pressed="false">Uniform</button>
+        <button class="xp-replay" type="button" id="hc-roll">↻ New noise</button>
+      </span>
+    </div>
+    <div class="xp-stage"><svg id="hc-svg-noise" viewBox="0 0 700 270" role="img" aria-label="Bar chart of six candidate word scores with random noise added; the highest bar is the word the model picks"></svg></div>
+    <p class="xp-caption">Grey outlines are the clean scores, filled bars the scores after one draw of noise. The word with the highest filled bar is what greedy decoding would write. "Strength" is the standard deviation of the noise, matched for both shapes. Illustration with invented scores: it shows when the top word flips, and does not reproduce the report's measurements.</p>
+  </figure>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">Takeaways</p>
+  <h2>What the channel view tells us</h2>
+  <ul>
+    <li><strong>The model is partly self-correcting.</strong> Even under constant attack it keeps sentences grammatical, much like a receiver that uses context to repair a noisy message. What it cannot repair is the facts.</li>
+    <li><strong>The shape of the noise matters.</strong> Bell-curve noise sometimes helped, while uniform, Gumbel and Laplace noise consistently hurt.</li>
+    <li><strong>Greedy decoding has its own failure mode.</strong> Many outputs repeat the same sentence over and over. Restricting the study to greedy decoding kept the experiments clean; extending them to the random sampling used by real chatbots (<span class="xp-term" data-def="Methods that pick the next word at random from the top few candidates, rather than always taking the best one.">top-k and top-p sampling</span>) is the natural next step.</li>
+  </ul>
+  <p>This project led to later work on the structure of the word scores themselves: <a href="https://arxiv.org/abs/2610.18520">The Geometry of Language Model Logits: Generic Structure and Learned Departures</a>.</p>
+
+  <details class="xp-details">
+    <summary>For the curious: the exact setup <span class="xp-pill">details</span></summary>
+    <div>
+      <p><strong>Model and decoding.</strong> GPT-2 small (124M parameters), with a custom pipeline that generates one token at a time by greedy decoding. Top-k and top-p (nucleus) sampling are disabled so that the only randomness comes from the injected errors.</p>
+      <p><strong>Logit-space attack.</strong> At step <em>t</em> the model produces logits <em>z</em><sub>t</sub> over the vocabulary. The adversary sits between the logits and the token choice, and the chosen token is fed back into the context (left diagram below). This contrasts with an input-space attack, where the adversary edits the prompt (right).</p>
+      <p class="xp-math">noise attacks: &nbsp; y<sub>t</sub> = argmax<sub>v</sub> ( z<sub>t,v</sub> + n<sub>t,v</sub> ), &nbsp; n<sub>t,v</sub> drawn independently each step</p>
+      <p>with <em>n</em> from a zero-mean Gaussian of variance σ² (0.2 to 0.8), a uniform distribution U(−a, a) (a from 0.2 to 0.8), or Gumbel or Laplace noise. In the forced-token attack, <em>y</em><sub>t</sub> is the token of rank <em>k</em> in the sorted logits (k = 1 is greedy). In variant 2, the rank-<em>k</em> token is forced only when a uniform proposal is accepted with probability α; ranks 10, 20 and 30 were tried. In the erasure attack, prompt tokens are deleted at random with a given probability.</p>
+      <p><strong>Metrics.</strong> BLEU against the Wikipedia continuation; perplexity, the exponential of the negative average log-likelihood, computed over the generated sequence; semantic similarity, the cosine similarity between Universal Sentence Encoder embeddings of output and reference. Hallucination ratings (0 to 1) came from ChatGPT.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px">
+        <div><img src="{{ '/assets/img/research/hallucination-channel/logit-attack.png' | relative_url }}" alt="Block diagram: input to LLM, then adversary, then output fed back to the LLM" loading="lazy" style="width:100%;border-radius:8px;background:#fff"><p class="xp-caption" style="padding:6px 0 0">Logit-space attack (report, Fig. 1).</p></div>
+        <div><img src="{{ '/assets/img/research/hallucination-channel/input-attack.png' | relative_url }}" alt="Block diagram: input to adversary, then LLM, with output fed back to the LLM" loading="lazy" style="width:100%;border-radius:8px;background:#fff"><p class="xp-caption" style="padding:6px 0 0">Input-space attack (report, Fig. 2).</p></div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="xp-section xp-paper">
+  <p class="xp-label">Project report</p>
+  <p class="title">Adversarial Attacks on Large Language Models</p>
+  <p>Swathi Narashiman, Nambirajan Seshadri, Srikrishna Bhashyam. Undergraduate research report (UGRC EE4902), Department of Electrical Engineering, IIT Madras. <a href="{{ '/assets/pdf/project_report.pdf' | relative_url }}" target="_blank">Project report (PDF)</a></p>
+  <p>The work was done under Prof. Nambi Seshadri and co-advised by Prof. Srikrishna Bhashyam.</p>
+  <p><strong>Research areas:</strong> large language models, mechanistic interpretability, adversarial machine learning, information theory, deep learning robustness.</p>
+  <p><strong>Related paper:</strong> <a href="https://arxiv.org/abs/2610.18520">The Geometry of Language Model Logits: Generic Structure and Learned Departures</a> (arXiv:2610.18520).</p>
+</section>
