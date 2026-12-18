@@ -37,7 +37,7 @@ xp_script: music-steering.js
   </div>
   <div class="xp-analogy" style="background:var(--xp-panel)">
     <p class="xp-label">Hear it yourself</p>
-    <p>The <a href="https://controllable-genre-fusion.github.io/" target="_blank" rel="noopener">demo page</a> plays side-by-side examples for each genre change (classical to electronic, electronic to jazz, jazz to rock, rock to classical): one made by prompting, one made by steering.</p>
+    <p><a href="#listen">Listen below</a> to 12 side-by-side pairs, three for each genre change (classical to electronic, electronic to jazz, jazz to rock, rock to classical): one made by prompting, one made by steering. They are also on the <a href="https://controllable-genre-fusion.github.io/" target="_blank" rel="noopener">demo page</a>.</p>
   </div>
 </section>
 
@@ -113,6 +113,83 @@ xp_script: music-steering.js
     <div class="xp-stage"><svg id="ms-toy-svg" viewBox="0 0 700 280" role="img" aria-label="Vector diagram: the current state, the genre direction, and the steered state between them, with a bar showing how much of each is mixed in"></svg></div>
     <p class="xp-caption">Illustration of the update h ← (h + α·r) / (1 + α) with two-dimensional arrows. The paper searched strengths between 0.3 and 1.0 (shaded on the bar) and treats the strength as a knob for the user rather than a fixed setting.</p>
   </figure>
+</section>
+
+<section class="xp-section" id="listen">
+  <p class="xp-label">Listen</p>
+  <h2>Prompted vs. steered, side by side</h2>
+  <p>Each pair starts from the same piece of music in one genre and moves it into another. <strong>Prompted</strong> means the model was simply asked, in words, to make the switch. <strong>Steered</strong> means the switch was made by nudging the model's internal signals while it played. Use headphones if you can, and listen for whether the new genre comes through while the piece still sounds like a continuation.</p>
+  <div class="xp-tabs">
+    <div class="xp-tab" data-title="Classical → Electronic">
+      <div class="xp-audio-row">
+        <span class="xp-audio-n">Sample 1</span>
+        <div class="xp-audio-cell"><span class="xp-audio-tag">Prompted</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/classical_electronic_1.mp3' | relative_url }}"></audio></div>
+        <div class="xp-audio-cell steered"><span class="xp-audio-tag">Steered</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/classical_electronic_steered_1.mp3' | relative_url }}"></audio></div>
+      </div>
+      <div class="xp-audio-row">
+        <span class="xp-audio-n">Sample 2</span>
+        <div class="xp-audio-cell"><span class="xp-audio-tag">Prompted</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/classical_electronic_2.mp3' | relative_url }}"></audio></div>
+        <div class="xp-audio-cell steered"><span class="xp-audio-tag">Steered</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/classical_electronic_steered_2.mp3' | relative_url }}"></audio></div>
+      </div>
+      <div class="xp-audio-row">
+        <span class="xp-audio-n">Sample 3</span>
+        <div class="xp-audio-cell"><span class="xp-audio-tag">Prompted</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/classical_electronic_3.mp3' | relative_url }}"></audio></div>
+        <div class="xp-audio-cell steered"><span class="xp-audio-tag">Steered</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/classical_electronic_steered_3.mp3' | relative_url }}"></audio></div>
+      </div>
+    </div>
+    <div class="xp-tab" data-title="Electronic → Jazz">
+      <div class="xp-audio-row">
+        <span class="xp-audio-n">Sample 1</span>
+        <div class="xp-audio-cell"><span class="xp-audio-tag">Prompted</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/electronic_jazz_1.mp3' | relative_url }}"></audio></div>
+        <div class="xp-audio-cell steered"><span class="xp-audio-tag">Steered</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/electronic_jazz_steered_1.mp3' | relative_url }}"></audio></div>
+      </div>
+      <div class="xp-audio-row">
+        <span class="xp-audio-n">Sample 2</span>
+        <div class="xp-audio-cell"><span class="xp-audio-tag">Prompted</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/electronic_jazz_2.mp3' | relative_url }}"></audio></div>
+        <div class="xp-audio-cell steered"><span class="xp-audio-tag">Steered</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/electronic_jazz_steered_2.mp3' | relative_url }}"></audio></div>
+      </div>
+      <div class="xp-audio-row">
+        <span class="xp-audio-n">Sample 3</span>
+        <div class="xp-audio-cell"><span class="xp-audio-tag">Prompted</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/electronic_jazz_3.mp3' | relative_url }}"></audio></div>
+        <div class="xp-audio-cell steered"><span class="xp-audio-tag">Steered</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/electronic_jazz_steered_3.mp3' | relative_url }}"></audio></div>
+      </div>
+    </div>
+    <div class="xp-tab" data-title="Jazz → Rock">
+      <div class="xp-audio-row">
+        <span class="xp-audio-n">Sample 1</span>
+        <div class="xp-audio-cell"><span class="xp-audio-tag">Prompted</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/jazz_rock_1.mp3' | relative_url }}"></audio></div>
+        <div class="xp-audio-cell steered"><span class="xp-audio-tag">Steered</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/jazz_rock_steered_1.mp3' | relative_url }}"></audio></div>
+      </div>
+      <div class="xp-audio-row">
+        <span class="xp-audio-n">Sample 2</span>
+        <div class="xp-audio-cell"><span class="xp-audio-tag">Prompted</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/jazz_rock_2.mp3' | relative_url }}"></audio></div>
+        <div class="xp-audio-cell steered"><span class="xp-audio-tag">Steered</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/jazz_rock_steered_2.mp3' | relative_url }}"></audio></div>
+      </div>
+      <div class="xp-audio-row">
+        <span class="xp-audio-n">Sample 3</span>
+        <div class="xp-audio-cell"><span class="xp-audio-tag">Prompted</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/jazz_rock_3.mp3' | relative_url }}"></audio></div>
+        <div class="xp-audio-cell steered"><span class="xp-audio-tag">Steered</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/jazz_rock_steered_3.mp3' | relative_url }}"></audio></div>
+      </div>
+    </div>
+    <div class="xp-tab" data-title="Rock → Classical">
+      <div class="xp-audio-row">
+        <span class="xp-audio-n">Sample 1</span>
+        <div class="xp-audio-cell"><span class="xp-audio-tag">Prompted</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/rock_classical_1.mp3' | relative_url }}"></audio></div>
+        <div class="xp-audio-cell steered"><span class="xp-audio-tag">Steered</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/rock_classical_steered_1.mp3' | relative_url }}"></audio></div>
+      </div>
+      <div class="xp-audio-row">
+        <span class="xp-audio-n">Sample 2</span>
+        <div class="xp-audio-cell"><span class="xp-audio-tag">Prompted</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/rock_classical_2.mp3' | relative_url }}"></audio></div>
+        <div class="xp-audio-cell steered"><span class="xp-audio-tag">Steered</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/rock_classical_steered_2.mp3' | relative_url }}"></audio></div>
+      </div>
+      <div class="xp-audio-row">
+        <span class="xp-audio-n">Sample 3</span>
+        <div class="xp-audio-cell"><span class="xp-audio-tag">Prompted</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/rock_classical_3.mp3' | relative_url }}"></audio></div>
+        <div class="xp-audio-cell steered"><span class="xp-audio-tag">Steered</span><audio controls preload="none" src="{{ '/assets/audio/music-steering/rock_classical_steered_3.mp3' | relative_url }}"></audio></div>
+      </div>
+    </div>
+  </div>
+  <p class="xp-caption" style="padding:10px 0 0">10-second clips generated by MusicGen-small, taken from the project's <a href="https://controllable-genre-fusion.github.io/" target="_blank" rel="noopener">demo page</a> (compressed to MP3 for this site).</p>
 </section>
 
 <section class="xp-section">

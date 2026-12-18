@@ -183,6 +183,10 @@
     root.querySelectorAll(".xp-tabs").forEach(initTabs);
     root.querySelectorAll(".xp-stat .n[data-count]").forEach(initCounter);
     root.querySelectorAll(".xp-bib").forEach(initBib);
+    // only one audio clip plays at a time
+    root.addEventListener("play", function (e) {
+      root.querySelectorAll("audio").forEach(function (a) { if (a !== e.target) a.pause(); });
+    }, true);
     root.querySelectorAll(".xp-term").forEach(function (t) { if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "0"); });
     if (!reduced) {
       root.querySelectorAll(".xp-section, .xp-fig").forEach(function (s) {
