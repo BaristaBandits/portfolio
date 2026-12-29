@@ -1,24 +1,59 @@
-- title: AI Club
-  role: Project Lead
-  description: Led a multidisciplinary team exploring controllable music generation, connecting research, experimentation, and live demonstrations.
-  highlight: 40 students · 500+ Open House visitors
-  image: /assets/img/pors/ai_club_cover.jpg
-  url: /ai-club/
-- title: EE Research Club
-  role: Core Member
-  description: Brought students and researchers together through research socials, technical talks, and professor interviews at IIT Madras.
-  highlight: A 30-member research community
-  url: /ee-research-club/
-  image: /assets/img/pors/eerc_cover.jpg
-- title: Raftar Formula Racing
+# Positions of responsibility, oldest first. This order drives the timeline on /pors/.
+# `period` is shown on the timeline when filled in (e.g. "Apr 2023 – Apr 2024"); leave "" to hide it.
+# `gallery` photos appear in the PoRs gallery and on the role's own page.
+- key: avanti
+  title: Avanti Fellows
+  role: Mentor
+  period: ""
+  description: Supported students from underserved backgrounds with one-on-one IIT-JEE mentorship, mathematics and physics guidance, and study planning.
+  highlight: One-on-one academic mentorship
+  image: /assets/img/pors/avanti_cover.jpeg
+  url: /avanti-fellows/
+  gallery:
+    - /assets/img/pors/avanti_cover.jpeg
+    - /assets/img/pors/avanti1.jpg
+    - /assets/img/pors/avanti2.jpg
+- key: raftar
+  title: Raftar Formula Racing
   role: Powertrain Engineer
+  period: ""
   description: Designed and tested low-voltage EV circuitry and worked across teams to integrate electronics for an electric Formula Student race car.
   highlight: Team runner-up · Formula Bharat 2024
   image: /assets/img/pors/raftar_cover.jpg
   url: /raftar-formula-racing/
-- title: Avanti Fellows
-  role: Mentor
-  description: Supported students from underserved backgrounds with one-on-one IIT-JEE mentorship, mathematics and physics guidance, and study planning.
-  highlight: One-on-one academic mentorship
-  url: /avanti-fellows/
-  image: /assets/img/pors/avanti_cover.jpg
+  gallery:
+    - /assets/img/pors/raftar_cover.jpg
+    - /assets/img/pors/raftar1.jpg
+    - /assets/img/pors/raftar2.jpg
+    - /assets/img/pors/raftar3.jpg
+- key: eerc
+  title: EE Research Club
+  role: Core Member
+  period: ""
+  description: Brought students and researchers together through research socials, technical talks, and professor interviews at IIT Madras.
+  highlight: A 30-member research community
+  image: /assets/img/pors/eerc_cover.jpg
+  url: /ee-research-club/
+  gallery: []
+- key: elec
+  title: Electronics Club, CFI
+  role: Deputy Coordinator
+  period: ""
+  description: Helped coordinate the Electronics Club at the Centre for Innovation (CFI), IIT Madras, the institute's student club for hardware and embedded-systems projects.
+  highlight: Centre for Innovation, IIT Madras
+  image: ""
+  url: https://cfi.iitm.ac.in/clubs/electronics-club
+  gallery: []
+- key: ai
+  title: AI Club
+  role: Project Lead
+  period: ""
+  description: Led a multidisciplinary team exploring controllable music generation, connecting research, experimentation, and live demonstrations.
+  highlight: 40 students · 500+ Open House visitors
+  image: /assets/img/pors/ai_club_cover.jpg
+  url: /ai-club/
+  gallery:
+    - /assets/img/pors/ai_club_cover.jpg
+    - /assets/img/pors/ai1.jpg
+    - /assets/img/pors/ai2.jpg
+    - /assets/img/pors/ai3.jpg

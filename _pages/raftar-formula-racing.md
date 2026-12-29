@@ -22,18 +22,6 @@ Worked as a Powertrain Engineer in Raftar Formula Racing, IIT Madras’ Formula 
 - Contributed to building an international-level electric race car
 - Gained hands-on experience in EV systems and embedded hardware
 
-## Gallery
+{% include por-gallery.liquid key="raftar" %}
 
-<div class="row">
-  <div class="col-md-4">
-    <img src="{{ '/assets/img/pors/raftar1.jpg' | relative_url }}" class="img-fluid mb-3" alt="Raftar Formula Racing team and vehicle" loading="lazy">
-  </div>
-  <div class="col-md-4">
-    <img src="{{ '/assets/img/pors/raftar2.jpg' | relative_url }}" class="img-fluid mb-3" alt="Raftar Formula Racing team and vehicle" loading="lazy">
-  </div>
-  <div class="col-md-4">
-    <img src="{{ '/assets/img/pors/raftar3.jpg' | relative_url }}" class="img-fluid mb-3" alt="Raftar Formula Racing team and vehicle" loading="lazy">
-  </div>
-</div>
-
-[Back to leadership]({{ '/pors/' | relative_url }}).
+[Back to PoRs]({{ '/pors/' | relative_url }}).

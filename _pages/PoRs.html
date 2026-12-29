@@ -1,0 +1,130 @@
+---
+layout: page
+title: PoRs
+permalink: /pors/
+description: Clubs, teams and mentoring at IIT Madras, plus a few places along the way.
+nav: true
+nav_order: 4
+---
+
+<link rel="stylesheet" href="{{ '/assets/css/pors.css' | relative_url }}?v=1">
+
+<div class="pors">
+
+<section class="pors-section" aria-labelledby="tl-heading">
+  <h2 id="tl-heading" class="pors-h">Timeline</h2>
+  <p class="pors-sub">Hover over (or tap) a stop to see what I did there.</p>
+
+  <div class="tl" data-tl>
+    <ol class="tl-track" role="tablist" aria-label="Positions of responsibility">
+      {% for role in site.data.leadership %}
+        <li class="tl-stop" role="presentation">
+          <button
+            class="tl-node{% if forloop.last %} is-active{% endif %}"
+            role="tab"
+            id="tl-tab-{{ role.key }}"
+            aria-controls="tl-panel-{{ role.key }}"
+            aria-selected="{% if forloop.last %}true{% else %}false{% endif %}"
+            data-key="{{ role.key }}"
+          >
+            <span class="tl-dot" aria-hidden="true"></span>
+            {% if role.period != "" %}<span class="tl-period">{{ role.period }}</span>{% endif %}
+            <span class="tl-org">{{ role.title }}</span>
+            <span class="tl-role">{{ role.role }}</span>
+          </button>
+        </li>
+      {% endfor %}
+    </ol>
+
+    <div class="tl-panels">
+      {% for role in site.data.leadership %}
+        {% assign external = role.url | slice: 0, 4 %}
+        <article
+          class="tl-panel{% if forloop.last %} is-active{% endif %}"
+          role="tabpanel"
+          id="tl-panel-{{ role.key }}"
+          aria-labelledby="tl-tab-{{ role.key }}"
+        >
+          <div class="tl-media">
+            {% capture has_img %}{% if role.image != "" %}{% file_exists {{ role.image | remove_first: '/' }} %}{% endif %}{% endcapture %}
+            {% if has_img contains 'true' %}
+              <img src="{{ role.image | relative_url }}" alt="{{ role.title | escape }}" loading="lazy">
+            {% else %}
+              <div class="tl-media-blank" aria-hidden="true"><span>{{ role.title | slice: 0, 1 }}</span></div>
+            {% endif %}
+          </div>
+          <div class="tl-text">
+            <p class="tl-kicker">{{ role.role }}{% if role.period != "" %} · {{ role.period }}{% endif %}</p>
+            <h3 class="tl-title">{{ role.title }}</h3>
+            <p>{{ role.description }}</p>
+            <p class="tl-highlight">{{ role.highlight }}</p>
+            {% if external == "http" %}
+              <a class="tl-more" href="{{ role.url }}" target="_blank" rel="noopener">Visit the club ↗</a>
+            {% else %}
+              <a class="tl-more" href="{{ role.url | relative_url }}">Read more →</a>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="pors-section" aria-labelledby="gal-heading">
+  <h2 id="gal-heading" class="pors-h">Gallery</h2>
+  <p class="pors-sub">Click a photo to enlarge it.</p>
+
+  <div class="gal-filters" role="group" aria-label="Filter photos">
+    <button class="gal-chip is-active" data-filter="all">All</button>
+    {% for role in site.data.leadership %}
+      {% if role.gallery.size > 0 %}
+        <button class="gal-chip" data-filter="{{ role.key }}">{{ role.title }}</button>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="gal" data-gal>
+    {% for role in site.data.leadership %}
+      {% for photo in role.gallery %}
+        <figure class="gal-item" data-group="{{ role.key }}">
+          <a href="{{ photo | relative_url }}" data-caption="{{ role.title | escape }} · {{ role.role | escape }}">
+            <img src="{{ photo | relative_url }}" alt="{{ role.title | escape }} photo {{ forloop.index }}" loading="lazy">
+            <figcaption><strong>{{ role.title }}</strong><span>{{ role.role }}</span></figcaption>
+          </a>
+        </figure>
+      {% endfor %}
+    {% endfor %}
+  </div>
+</section>
+
+<section class="pors-section" aria-labelledby="map-heading">
+  <h2 id="map-heading" class="pors-h">Countries visited</h2>
+  <p class="pors-sub"><span class="map-count">8</span> countries across 3 continents. Hover over a country or a name.</p>
+
+  <div class="map-wrap">
+    {% include countries-map.svg %}
+    <div class="map-tip" aria-hidden="true"></div>
+  </div>
+
+  <ul class="map-list">
+    <li data-country="India"><span aria-hidden="true">🇮🇳</span> India</li>
+    <li data-country="United States"><span aria-hidden="true">🇺🇸</span> United States</li>
+    <li data-country="France"><span aria-hidden="true">🇫🇷</span> France</li>
+    <li data-country="Switzerland"><span aria-hidden="true">🇨🇭</span> Switzerland</li>
+    <li data-country="Germany"><span aria-hidden="true">🇩🇪</span> Germany</li>
+    <li data-country="Austria"><span aria-hidden="true">🇦🇹</span> Austria</li>
+    <li data-country="Netherlands"><span aria-hidden="true">🇳🇱</span> Netherlands</li>
+    <li data-country="Italy"><span aria-hidden="true">🇮🇹</span> Italy</li>
+  </ul>
+</section>
+
+</div>
+
+<div class="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <button class="lb-close" aria-label="Close">×</button>
+  <button class="lb-prev" aria-label="Previous photo">‹</button>
+  <figure class="lb-fig"><img alt=""><figcaption></figcaption></figure>
+  <button class="lb-next" aria-label="Next photo">›</button>
+</div>
+
+<script src="{{ '/assets/js/pors.js' | relative_url }}?v=1"></script>
