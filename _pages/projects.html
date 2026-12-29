@@ -1,0 +1,37 @@
+---
+layout: page
+title: projects
+permalink: /projects/
+nav: true
+nav_order: 3
+---
+
+<div class="projects-identity">
+  <p class="projects-identity-lead">I study language models as <strong>probability machines</strong>.</p>
+  <p>Each step, a model turns everything it has read into one guess: a probability for every possible next word. My work asks what that guess looks like, how models build it from too little data, what happens when it goes wrong, and what else it can do. The tools come from information theory and statistics; the questions come from wanting to understand what is actually going on inside.</p>
+</div>
+
+{% for group in site.data.project_groups %}
+
+<section class="project-group">
+  <h2 class="project-group-title">{{ group.title }}</h2>
+  <p class="project-group-intro">{{ group.intro }}</p>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 portfolio-projects">
+    {% for slug in group.projects %}
+      {% assign project = site.projects | where: 'slug', slug | first %}
+      {% if project %}
+        <div class="col mb-4">
+          <a class="card h-100 hoverable portfolio-project-card" href="{{ project.url | relative_url }}">
+            {% if project.img %}<img class="card-img-top" src="{{ project.img | relative_url }}" alt="{{ project.title | escape }}" loading="lazy">{% endif %}
+            <div class="card-body">
+              {% if project.tag %}<span class="project-tag">{{ project.tag }}</span>{% endif %}
+              <h3 class="card-title">{{ project.title | escape }}</h3>
+              <p class="card-text">{{ project.description | escape }}</p>
+            </div>
+          </a>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}

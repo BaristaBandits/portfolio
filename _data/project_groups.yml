@@ -1,0 +1,10 @@
+# Groups on /projects/, in display order. `projects` lists file names in _projects/ (without extension).
+- title: The shape of a guess
+  intro: Every language model ends each step with a probability for every word it knows. What does that distribution look like, and how do models build it from limited data?
+  projects: [language-model-logits, 2_project, 1_project]
+- title: When guesses go wrong, and how they improve
+  intro: Treating mistakes like static on a phone line, and giving agents a memory they can rewrite as they learn.
+  projects: [3_project, procedural-memory]
+- title: Putting guesses to work
+  intro: The same toolkit of prediction, estimation and steering, applied to files, music and radar.
+  projects: [4_project, 5_project, 6_project]

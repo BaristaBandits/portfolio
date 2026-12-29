@@ -76,3 +76,50 @@
 .about-clear {
   clear: both;
 }
+
+// Projects page: research identity + themed groups.
+.projects-identity {
+  border-left: 3px solid var(--global-theme-color);
+  padding: 0.25rem 0 0.25rem 1.1rem;
+  margin: 0.5rem 0 2.25rem;
+  p {
+    line-height: 1.75;
+    margin-bottom: 0.4rem;
+  }
+}
+.projects-identity-lead {
+  font-size: 1.35rem;
+  font-weight: 300;
+}
+.project-group {
+  margin-bottom: 1.5rem;
+}
+.project-group-title {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+}
+.project-group-intro {
+  color: var(--global-text-color-light);
+  margin-bottom: 1.1rem;
+  max-width: 46rem;
+}
+.portfolio-project-card {
+  .project-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--global-theme-color);
+    margin-bottom: 0.35rem;
+  }
+  .card-title {
+    font-size: 1.1rem;
+    margin-bottom: 0.4rem;
+  }
+  .card-text {
+    font-size: 0.92rem;
+    color: var(--global-text-color-light);
+  }
+}
