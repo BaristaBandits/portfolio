@@ -6,13 +6,58 @@ nav: true
 nav_order: 3
 ---
 
-<div class="projects-identity">
-  <p class="projects-identity-lead">I study language models as <strong>probability machines</strong>.</p>
-  <p>Each step, a model turns everything it has read into one guess: a probability for every possible next word. My work asks what that guess looks like, how models build it from too little data, what happens when it goes wrong, and what else it can do. The tools come from information theory and statistics; the questions come from wanting to understand what is actually going on inside.</p>
-</div>
+<link rel="stylesheet" href="{{ '/assets/css/projects.css' | relative_url }}?v=1">
+
+<section class="ph" data-ph>
+  <p class="ph-kicker">Research</p>
+  <h2 class="ph-headline">I study the moment a language model <em>makes a guess.</em></h2>
+  <p class="ph-sub">Every step, a model turns everything it has read into a probability for every possible next word. Each of my projects looks at that one guess from a different angle: its shape, how it is built from scarce data, how it breaks, and what else it can do.</p>
+
+  <div class="ph-grid">
+    <div class="ph-stage-wrap">
+      <figure class="ph-stage">
+        <svg viewBox="0 0 640 330" role="img" aria-label="Animated illustration of a language model's next-word probabilities, changing for each project"></svg>
+      </figure>
+      <div class="ph-cap" aria-live="polite">
+        <span class="ph-cap-tag"></span>
+        <h3 class="ph-cap-title"></h3>
+        <p class="ph-cap-text"></p>
+        <a class="ph-cap-link" href="#">Read the explainer →</a>
+      </div>
+    </div>
+
+    <nav class="ph-lenses" aria-label="Projects">
+      {% for group in site.data.project_groups %}
+        <p class="ph-group">{{ group.title }}</p>
+        {% for slug in group.projects %}
+          {% assign project = site.projects | where: 'slug', slug | first %}
+          {% if project %}
+            <button
+              class="ph-lens"
+              aria-pressed="false"
+              data-lens="{{ slug }}"
+              data-title="{{ project.title | escape }}"
+              data-tag="{{ project.tag | escape }}"
+              data-caption="{{ project.hero_caption | escape }}"
+              data-href="{{ project.url | relative_url }}"
+            >
+              <span class="ph-lens-title">{{ project.title }}</span>
+              <span class="ph-lens-tag">{{ project.tag }}</span>
+            </button>
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+    </nav>
+  </div>
+  <p class="ph-foot">Pick a project to see its idea in motion. The animations are toy illustrations; the real results are in each explainer.</p>
+</section>
+
+<section class="ph-proof">
+  <div><span class="ph-proof-label">Published at</span><span class="ph-proof-items">ICML 2026 · NeurIPS 2026 Workshop · IEEE ITW 2026 · REALM @ ACL 2026 · BMVC 2025</span></div>
+  <div><span class="ph-proof-label">Research at</span><span class="ph-proof-items">Stanford · EPFL · Fujitsu Research · IIT Madras</span></div>
+</section>
 
 {% for group in site.data.project_groups %}
-
 <section class="project-group">
   <h2 class="project-group-title">{{ group.title }}</h2>
   <p class="project-group-intro">{{ group.intro }}</p>
@@ -35,3 +80,5 @@ nav_order: 3
   </div>
 </section>
 {% endfor %}
+
+<script src="{{ '/assets/js/projects-hero.js' | relative_url }}?v=1"></script>
