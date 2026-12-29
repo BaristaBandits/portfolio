@@ -2,29 +2,29 @@
 layout: page
 title: PoRs
 permalink: /pors/
-description: Clubs, teams and mentoring at IIT Madras, plus a few places along the way.
+description: Clubs, teams and mentoring at IIT Madras.
 nav: true
 nav_order: 4
 ---
 
-<link rel="stylesheet" href="{{ '/assets/css/pors.css' | relative_url }}?v=1">
+<link rel="stylesheet" href="{{ '/assets/css/pors.css' | relative_url }}?v=2">
 
 <div class="pors">
 
 <section class="pors-section" aria-labelledby="tl-heading">
   <h2 id="tl-heading" class="pors-h">Timeline</h2>
-  <p class="pors-sub">Hover over (or tap) a stop to see what I did there.</p>
+  <p class="pors-sub">Hover over (or tap) a stop to see what I got up to.</p>
 
   <div class="tl" data-tl>
     <ol class="tl-track" role="tablist" aria-label="Positions of responsibility">
       {% for role in site.data.leadership %}
         <li class="tl-stop" role="presentation">
           <button
-            class="tl-node{% if forloop.last %} is-active{% endif %}"
+            class="tl-node{% if forloop.first %} is-active{% endif %}"
             role="tab"
             id="tl-tab-{{ role.key }}"
             aria-controls="tl-panel-{{ role.key }}"
-            aria-selected="{% if forloop.last %}true{% else %}false{% endif %}"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
             data-key="{{ role.key }}"
           >
             <span class="tl-dot" aria-hidden="true"></span>
@@ -38,31 +38,22 @@ nav_order: 4
 
     <div class="tl-panels">
       {% for role in site.data.leadership %}
-        {% assign external = role.url | slice: 0, 4 %}
+        {% capture has_img %}{% if role.image and role.image != "" %}{% file_exists {{ role.image | remove_first: '/' }} %}{% endif %}{% endcapture %}
         <article
-          class="tl-panel{% if forloop.last %} is-active{% endif %}"
+          class="tl-panel{% unless has_img contains 'true' %} tl-panel--text{% endunless %}{% if forloop.first %} is-active{% endif %}"
           role="tabpanel"
           id="tl-panel-{{ role.key }}"
           aria-labelledby="tl-tab-{{ role.key }}"
         >
-          <div class="tl-media">
-            {% capture has_img %}{% if role.image != "" %}{% file_exists {{ role.image | remove_first: '/' }} %}{% endif %}{% endcapture %}
-            {% if has_img contains 'true' %}
-              <img src="{{ role.image | relative_url }}" alt="{{ role.title | escape }}" loading="lazy">
-            {% else %}
-              <div class="tl-media-blank" aria-hidden="true"><span>{{ role.title | slice: 0, 1 }}</span></div>
-            {% endif %}
-          </div>
+          {% if has_img contains 'true' %}
+            <div class="tl-media"><img src="{{ role.image | relative_url }}" alt="{{ role.title | escape }}" loading="lazy"></div>
+          {% endif %}
           <div class="tl-text">
             <p class="tl-kicker">{{ role.role }}{% if role.period != "" %} · {{ role.period }}{% endif %}</p>
             <h3 class="tl-title">{{ role.title }}</h3>
-            <p>{{ role.description }}</p>
+            <p class="tl-story">{{ role.story }}</p>
             <p class="tl-highlight">{{ role.highlight }}</p>
-            {% if external == "http" %}
-              <a class="tl-more" href="{{ role.url }}" target="_blank" rel="noopener">Visit the club ↗</a>
-            {% else %}
-              <a class="tl-more" href="{{ role.url | relative_url }}">Read more →</a>
-            {% endif %}
+            {% if role.link_url %}<a class="tl-more" href="{{ role.link_url | relative_url }}">{{ role.link_label }}</a>{% endif %}
           </div>
         </article>
       {% endfor %}
@@ -97,26 +88,6 @@ nav_order: 4
   </div>
 </section>
 
-<section class="pors-section" aria-labelledby="map-heading">
-  <h2 id="map-heading" class="pors-h">Countries visited</h2>
-  <p class="pors-sub"><span class="map-count">8</span> countries across 3 continents. Hover over a country or a name.</p>
-
-  <div class="map-wrap">
-    {% include countries-map.svg %}
-    <div class="map-tip" aria-hidden="true"></div>
-  </div>
-
-  <ul class="map-list">
-    <li data-country="India"><span aria-hidden="true">🇮🇳</span> India</li>
-    <li data-country="United States"><span aria-hidden="true">🇺🇸</span> United States</li>
-    <li data-country="France"><span aria-hidden="true">🇫🇷</span> France</li>
-    <li data-country="Switzerland"><span aria-hidden="true">🇨🇭</span> Switzerland</li>
-    <li data-country="Germany"><span aria-hidden="true">🇩🇪</span> Germany</li>
-    <li data-country="Austria"><span aria-hidden="true">🇦🇹</span> Austria</li>
-    <li data-country="Netherlands"><span aria-hidden="true">🇳🇱</span> Netherlands</li>
-    <li data-country="Italy"><span aria-hidden="true">🇮🇹</span> Italy</li>
-  </ul>
-</section>
 
 </div>
 
@@ -127,4 +98,4 @@ nav_order: 4
   <button class="lb-next" aria-label="Next photo">›</button>
 </div>
 
-<script src="{{ '/assets/js/pors.js' | relative_url }}?v=1"></script>
+<script src="{{ '/assets/js/pors.js' | relative_url }}?v=2"></script>

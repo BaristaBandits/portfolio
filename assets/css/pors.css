@@ -470,3 +470,12 @@ html[data-theme="dark"] .pors {
     transition: none !important;
   }
 }
+
+/* text-only timeline cards (no photo) */
+.tl-panel--text.is-active {
+  grid-template-columns: 1fr;
+  padding: 1.25rem 1.5rem;
+}
+.tl-story {
+  line-height: 1.7;
+}

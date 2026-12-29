@@ -12,6 +12,7 @@ profile:
     <p>Department of Electrical Engineering</p>
     <p> Stanford</p>
     <p>California, USA</p>
+  travel_map: true # small countries-visited map under the photo
 
 selected_papers: true # includes a list of papers marked as "selected={true}"
 social: true # includes social icons at the bottom of the page
@@ -31,8 +32,10 @@ Hi! I'm **Swathi Shree Narashiman**, an M.S. student in Electrical Engineering a
 
 My research interests include **theoretical machine learning, mechanistic interpretability, information theory, optimization, and language models**. I'm currently working with **[Prof. Amin Saberi](https://profiles.stanford.edu/amin-saberi)** at Stanford on inference memory models.
 
-Previously, I worked with **Ishan Jindal and Mahesh Chandran** at Fujitsu Research on LLM agents and procedural memory, and with **[Prof. Nicolas Flammarion](https://people.epfl.ch/317566?lang=en)** and **[Prof. Haitham Al Hassanieh](https://people.epfl.ch/haitham.alhassanieh)** at EPFL on in-context learning and radar-based 3D reconstruction, respectively.
+Previously, I worked with **Ishan Jindal and Mahesh Chandran** at **[Fujitsu Research](https://www.fujitsu.com/global/about/research/)** on LLM agents and procedural memory, and with **[Prof. Nicolas Flammarion](https://people.epfl.ch/317566?lang=en)** and **[Prof. Haitham Al Hassanieh](https://people.epfl.ch/haitham.alhassanieh)** at EPFL on in-context learning and radar-based 3D reconstruction, respectively.
 
 **Bachelor's Thesis:** Under the supervision of **[Prof. Andrew Thangaraj](https://www.ee.iitm.ac.in/andrew/)** at IIT Madras, I worked on *semantic smoothing for language models via distribution estimation and embeddings*, combining theoretical analysis with empirical evaluation to improve language-model perplexity.
+
+Along the way, I was also fortunate to learn from **[Prof. Nitin Chandrachoodan](https://www.ee.iitm.ac.in/people/nitin-chandrachoodan/)**, **[Prof. Nambi Seshadri](https://jacobsschool.ucsd.edu/people/profile/nambirajan-seshadri)**, and **[Prof. Srikrishna Bhashyam](https://www.ee.iitm.ac.in/people/srikrishna-bhashyam/)** through undergraduate research projects at IIT Madras.
 
 Beyond research, I enjoy music, travelling, and the performing arts.

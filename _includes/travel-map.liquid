@@ -1,0 +1,36 @@
+<link rel="stylesheet" href="{{ '/assets/css/travel-map.css' | relative_url }}?v=1">
+<figure class="travel">
+{% include travel-map.svg %}
+<figcaption class="travel-legend">
+<span class="travel-label">Places I've been</span>
+<span class="travel-flags">
+{%- assign flags = "in:#f59e0b:India,us:#3b82f6:United States,fr:#ef4444:France,ch:#ec4899:Switzerland,de:#10b981:Germany,at:#8b5cf6:Austria,nl:#f97316:Netherlands,it:#14b8a6:Italy" | split: "," -%}
+{%- for f in flags -%}
+{%- assign p = f | split: ":" -%}
+<span class="travel-flag" data-c="{{ p[0] }}" style="--c: {{ p[1] }}" tabindex="0"><img src="{{ '/assets/img/flags/' | append: p[0] | append: '.svg' | relative_url }}" alt="{{ p[2] }}" width="20" height="14" loading="lazy"></span>
+{%- endfor -%}
+</span>
+</figcaption>
+</figure>
+<script>
+  (function () {
+    var fig = document.currentScript.previousElementSibling;
+    var map = fig.querySelector(".travel-map");
+    function on(c) {
+      map.classList.toggle("has-focus", !!c);
+      map.querySelectorAll(".tm-v").forEach(function (p) { p.classList.toggle("is-focus", p.getAttribute("data-c") === c); });
+      fig.querySelectorAll(".travel-flag").forEach(function (f) { f.classList.toggle("is-focus", f.getAttribute("data-c") === c); });
+    }
+    fig.querySelectorAll(".travel-flag").forEach(function (f) {
+      var c = f.getAttribute("data-c");
+      ["mouseenter", "focus"].forEach(function (e) { f.addEventListener(e, function () { on(c); }); });
+      ["mouseleave", "blur"].forEach(function (e) { f.addEventListener(e, function () { on(null); }); });
+    });
+    map.querySelectorAll(".tm-v").forEach(function (p) {
+      var c = p.getAttribute("data-c");
+      p.addEventListener("mouseenter", function () { on(c); });
+      p.addEventListener("mouseleave", function () { on(null); });
+    });
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches && map.pauseAnimations) map.pauseAnimations();
+  })();
+</script>

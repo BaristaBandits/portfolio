@@ -22,6 +22,6 @@ Worked as a mentor at Avanti Fellows, supporting students from underserved backg
 - Contributed to educational accessibility initiatives
 - Developed communication and teaching skills
 
-{% include por-gallery.liquid key="avanti" %}
+<img src="{{ '/assets/img/pors/avanti_cover.jpeg' | relative_url }}" class="img-fluid rounded mb-3" alt="Avanti Fellows" loading="lazy">
 
 [Back to PoRs]({{ '/pors/' | relative_url }}).

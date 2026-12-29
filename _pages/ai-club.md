@@ -24,6 +24,6 @@ Served as a Project Lead in the AI Club at the Center for Innovation, IIT Madras
 - Contributed to research resulting in an arXiv publication
 - Fostered interdisciplinary collaboration between AI and music
 
-{% include por-gallery.liquid key="ai" %}
+<img src="{{ '/assets/img/pors/ai_club_cover.jpg' | relative_url }}" class="img-fluid rounded mb-3" alt="AI Club" loading="lazy">
 
 [Back to PoRs]({{ '/pors/' | relative_url }}).

@@ -23,6 +23,4 @@ Part of the EE Research Club at IIT Madras, helping cultivate a strong undergrad
 - Conducted events focused on scientific communication and exploration
 - Facilitated interactions between students and researchers
 
-{% include por-gallery.liquid key="eerc" %}
-
 [Back to PoRs]({{ '/pors/' | relative_url }}).

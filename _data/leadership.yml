@@ -1,14 +1,30 @@
-# Positions of responsibility, oldest first. This order drives the timeline on /pors/.
-# `period` is shown on the timeline when filled in (e.g. "Apr 2023 – Apr 2024"); leave "" to hide it.
-# `gallery` photos appear in the PoRs gallery and on the role's own page.
+# Positions of responsibility, in the order shown on the /pors/ timeline.
+# `period` appears on the timeline when filled in (e.g. "Apr 2023 – Apr 2024"); leave "" to hide it.
+# `image` is the one photo shown on the timeline card (omit or leave "" for a text-only card).
+# `gallery` photos go into the combined gallery on /pors/.
+- key: elec
+  title: Electronics Club, CFI
+  role: Deputy Coordinator
+  period: ""
+  story: >-
+    Second-in-command at the Centre for Innovation's Electronics Club, the corner of campus where the
+    soldering irons never quite cool down. I helped keep a 30-plus-member team, its projects and its
+    workshops running, and learned that most of coordinating is turning "it works on my breadboard"
+    into "it works".
+  highlight: Centre for Innovation, IIT Madras
+  image: ""
+  gallery: []
 - key: avanti
   title: Avanti Fellows
   role: Mentor
   period: ""
-  description: Supported students from underserved backgrounds with one-on-one IIT-JEE mentorship, mathematics and physics guidance, and study planning.
+  story: >-
+    Whiteboards, worked examples and a lot of "wait, why does that work?" I mentored IIT-JEE
+    aspirants from underserved backgrounds one-on-one, untangling physics and maths problems,
+    building study plans that survive real life, and mostly helping students believe they belonged
+    in the room.
   highlight: One-on-one academic mentorship
   image: /assets/img/pors/avanti_cover.jpeg
-  url: /avanti-fellows/
   gallery:
     - /assets/img/pors/avanti_cover.jpeg
     - /assets/img/pors/avanti1.jpg
@@ -17,43 +33,42 @@
   title: Raftar Formula Racing
   role: Powertrain Engineer
   period: ""
-  description: Designed and tested low-voltage EV circuitry and worked across teams to integrate electronics for an electric Formula Student race car.
-  highlight: Team runner-up · Formula Bharat 2024
+  story: >-
+    Raftar builds an electric Formula Student race car, and I lived in its low-voltage electronics:
+    designing and testing the circuitry, then wiring it into every other subsystem so the car would
+    behave when it mattered. It did. The team finished runner-up at Formula Bharat 2024.
+  highlight: Runner-up · Formula Bharat 2024
   image: /assets/img/pors/raftar_cover.jpg
-  url: /raftar-formula-racing/
   gallery:
     - /assets/img/pors/raftar_cover.jpg
     - /assets/img/pors/raftar1.jpg
     - /assets/img/pors/raftar2.jpg
     - /assets/img/pors/raftar3.jpg
-- key: eerc
-  title: EE Research Club
-  role: Core Member
-  period: ""
-  description: Brought students and researchers together through research socials, technical talks, and professor interviews at IIT Madras.
-  highlight: A 30-member research community
-  image: /assets/img/pors/eerc_cover.jpg
-  url: /ee-research-club/
-  gallery: []
-- key: elec
-  title: Electronics Club, CFI
-  role: Deputy Coordinator
-  period: ""
-  description: Helped coordinate the Electronics Club at the Centre for Innovation (CFI), IIT Madras, the institute's student club for hardware and embedded-systems projects.
-  highlight: Centre for Innovation, IIT Madras
-  image: ""
-  url: https://cfi.iitm.ac.in/clubs/electronics-club
-  gallery: []
 - key: ai
-  title: AI Club
-  role: Project Lead
+  title: AI Club, CFI
+  role: Core Member · Project Lead
   period: ""
-  description: Led a multidisciplinary team exploring controllable music generation, connecting research, experimentation, and live demonstrations.
+  story: >-
+    I led a 40-student team teaching an AI to fuse musical genres on demand, nudging a song from
+    classical towards jazz without asking it twice. We played it live at the IIT Madras Open House
+    for 500+ visitors (and a few reporters), and the work grew into an arXiv paper.
   highlight: 40 students · 500+ Open House visitors
   image: /assets/img/pors/ai_club_cover.jpg
-  url: /ai-club/
+  link_label: Hear the music →
+  link_url: /projects/5_project/#listen
   gallery:
     - /assets/img/pors/ai_club_cover.jpg
     - /assets/img/pors/ai1.jpg
     - /assets/img/pors/ai2.jpg
     - /assets/img/pors/ai3.jpg
+- key: eerc
+  title: EE Research Club
+  role: Core Member
+  period: ""
+  story: >-
+    EERC exists to make research feel less mysterious to undergrads. With a 30-member crew I helped
+    run research socials, technical talks and candid professor interviews, so students could find a
+    lab, a mentor, or just a good question to chase.
+  highlight: A 30-member research community
+  image: ""
+  gallery: []
