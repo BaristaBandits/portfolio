@@ -2,13 +2,13 @@
 .travel {
   margin: 1rem auto 0.5rem;
   max-width: 340px;
-  --tm-land: #e8e5df;
-  --tm-inset: #f6f4ef;
+  --tm-land: #e9e6e0;
+  --tm-sea: #f7f6f3;
   --tm-ink: #3a3f4b;
 }
 html[data-theme="dark"] .travel {
-  --tm-land: #3a3d44;
-  --tm-inset: #23252a;
+  --tm-land: #34373d;
+  --tm-sea: #202226;
   --tm-ink: #d7d9de;
 }
 .travel-map {
@@ -17,13 +17,24 @@ html[data-theme="dark"] .travel {
   display: block;
   border-radius: 10px;
 }
+.tm-sea {
+  fill: var(--tm-sea);
+}
+.tm-label {
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  fill: var(--tm-ink);
+  opacity: 0.55;
+}
 .tm-c {
   fill: var(--tm-land);
   stroke: var(--global-bg-color);
   stroke-width: 0.4;
 }
 .tm-v {
-  stroke-width: 0.5;
+  stroke-width: 0.6;
+  cursor: default;
   transition: opacity 0.2s ease;
 }
 .travel-map.has-focus .tm-v {
@@ -37,41 +48,6 @@ html[data-theme="dark"] .travel {
   stroke: var(--tm-ink);
   stroke-opacity: 0.5;
   stroke-width: 0.8;
-}
-.tm-link {
-  stroke: var(--tm-ink);
-  stroke-opacity: 0.35;
-  stroke-width: 0.7;
-  stroke-dasharray: 2 2;
-}
-.tm-inset-bg {
-  fill: var(--tm-inset);
-}
-.tm-inset-border {
-  fill: none;
-  stroke: var(--tm-ink);
-  stroke-opacity: 0.25;
-}
-.tm-route {
-  fill: none;
-  stroke: var(--tm-ink);
-  stroke-opacity: 0.55;
-  stroke-width: 0.9;
-  stroke-dasharray: 3 3;
-  animation: tm-dash 1.6s linear infinite;
-}
-@keyframes tm-dash {
-  to {
-    stroke-dashoffset: -12;
-  }
-}
-.tm-city {
-  fill: var(--tm-ink);
-}
-.tm-plane-shape {
-  fill: var(--global-theme-color);
-  stroke: var(--global-bg-color);
-  stroke-width: 0.6;
 }
 .travel-legend {
   margin-top: 0.45rem;
@@ -95,7 +71,7 @@ html[data-theme="dark"] .travel {
   display: inline-flex;
   padding: 2px;
   border-radius: 5px;
-  box-shadow: 0 0 0 2px var(--c);
+  box-shadow: 0 0 0 1.5px var(--c);
   cursor: default;
   transition: transform 0.15s ease;
   outline: none;
@@ -112,12 +88,4 @@ html[data-theme="dark"] .travel {
 .travel-flag:focus-visible,
 .travel-flag.is-focus {
   transform: translateY(-2px) scale(1.12);
-}
-@media (prefers-reduced-motion: reduce) {
-  .tm-route {
-    animation: none;
-  }
-  .tm-plane {
-    display: none;
-  }
 }
