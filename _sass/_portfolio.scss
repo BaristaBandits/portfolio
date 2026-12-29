@@ -68,3 +68,11 @@
   margin: 1.5rem auto;
   object-fit: contain;
 }
+
+// About page: let the news block sit beside the profile column instead of below it.
+.about-news {
+  overflow: hidden;
+}
+.about-clear {
+  clear: both;
+}

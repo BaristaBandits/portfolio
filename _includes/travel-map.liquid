@@ -1,10 +1,10 @@
-<link rel="stylesheet" href="{{ '/assets/css/travel-map.css' | relative_url }}?v=3">
+<link rel="stylesheet" href="{{ '/assets/css/travel-map.css' | relative_url }}?v=4">
 <figure class="travel">
 {% include travel-map.svg %}
 <figcaption class="travel-legend">
 <span class="travel-label">Places I've been</span>
 <span class="travel-flags">
-{%- assign flags = "in:#ffd3a1:India,us:#a9c9ff:United States,fr:#ffb3b3:France,ch:#d4c1ff:Switzerland,de:#b8ecc0:Germany,at:#fff0a8:Austria,nl:#ffc9e8:Netherlands,it:#a8ece6:Italy" | split: "," -%}
+{%- assign flags = "in:#ffad5c:India,us:#6fa8ff:United States,fr:#ff7d7d:France,ch:#b38bff:Switzerland,de:#5fd68a:Germany,at:#ffd43b:Austria,nl:#ff8fcf:Netherlands,it:#3fd2c4:Italy" | split: "," -%}
 {%- for f in flags -%}
 {%- assign p = f | split: ":" -%}
 <span class="travel-flag" data-c="{{ p[0] }}" style="--c: {{ p[1] }}" tabindex="0"><img src="{{ '/assets/img/flags/' | append: p[0] | append: '.svg' | relative_url }}" alt="{{ p[2] }}" width="20" height="14" loading="lazy"></span>
