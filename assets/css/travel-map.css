@@ -1,8 +1,8 @@
 /* Small countries-visited map under the profile photo (about page). */
 .travel {
-  margin: 1rem auto 0.5rem;
-  max-width: 340px;
-  --tm-land: #e9e6e0;
+  margin: 0.6rem auto 0;
+  max-width: 320px;
+  --tm-land: #e4e2dd;
   --tm-sea: #f7f6f3;
   --tm-ink: #3a3f4b;
 }
@@ -20,13 +20,6 @@ html[data-theme="dark"] .travel {
 .tm-sea {
   fill: var(--tm-sea);
 }
-.tm-label {
-  font-size: 13px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  fill: var(--tm-ink);
-  opacity: 0.55;
-}
 .tm-c {
   fill: var(--tm-land);
   stroke: var(--global-bg-color);
@@ -38,19 +31,13 @@ html[data-theme="dark"] .travel {
   transition: opacity 0.2s ease;
 }
 .travel-map.has-focus .tm-v {
-  opacity: 0.25;
+  opacity: 0.45;
 }
 .travel-map.has-focus .tm-v.is-focus {
   opacity: 1;
 }
-.tm-zoom {
-  fill: none;
-  stroke: var(--tm-ink);
-  stroke-opacity: 0.5;
-  stroke-width: 0.8;
-}
 .travel-legend {
-  margin-top: 0.45rem;
+  margin-top: 0.3rem;
   text-align: center;
 }
 .travel-label {
@@ -59,7 +46,7 @@ html[data-theme="dark"] .travel {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--global-text-color-light);
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.2rem;
 }
 .travel-flags {
   display: inline-flex;
@@ -71,7 +58,7 @@ html[data-theme="dark"] .travel {
   display: inline-flex;
   padding: 2px;
   border-radius: 5px;
-  box-shadow: 0 0 0 1.5px var(--c);
+  box-shadow: 0 0 0 2px var(--c);
   cursor: default;
   transition: transform 0.15s ease;
   outline: none;
