@@ -156,3 +156,11 @@ a.plain-link {
     }
   }
 }
+
+.venue-hl {
+  color: #2563c9;
+  font-weight: 600;
+}
+html[data-theme="dark"] .venue-hl {
+  color: #7fb0ff;
+}
