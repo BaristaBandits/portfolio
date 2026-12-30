@@ -37,8 +37,8 @@
     var narrow = fig.clientWidth < 640;
     var L = narrow
       ? { W: 640, H: 680, rx: 185, ry: 210, ox: 250, oy: 292, cr: 80, wrap: 17, fs: 1.3, narrow: true }
-      : { W: 1040, H: 570, rx: 245, ry: 186, ox: 350, oy: 268, cr: 92, wrap: 18, fs: 1, narrow: false };
-    L.cx = L.W / 2; L.cy = narrow ? L.H / 2 + 6 : 300;
+      : { W: 1120, H: 650, rx: 292, ry: 214, ox: 405, oy: 300, cr: 84, wrap: 18, fs: 1.12, narrow: false };
+    L.cx = L.W / 2; L.cy = narrow ? L.H / 2 + 6 : 330;
     var n = DATA.directions.length;
     DATA.directions.forEach(function (d, i) {
       d.a = (-90 + (360 / n) * i) * Math.PI / 180;
@@ -83,9 +83,9 @@
     var core = el("g", { class: "rp-core" }, gNodes);
     el("circle", { cx: L.cx, cy: L.cy, r: L.cr + 10, class: "rp-core-halo" }, core);
     el("circle", { cx: L.cx, cy: L.cy, r: L.cr, class: "rp-core-disc" }, core);
-    var lines = wrap(DATA.identity, L.narrow ? 14 : 16);
-    var t = el("text", { x: L.cx, y: L.cy - (lines.length - 1) * 9.5 + 5, class: "rp-core-text", "text-anchor": "middle" }, core);
-    lines.forEach(function (ln, i) { var s = el("tspan", { x: L.cx, dy: i ? 19 : 0 }, t); s.textContent = ln; });
+    var lines = wrap(DATA.core || DATA.identity, DATA.core ? 9 : 16), lh = 24 * L.fs;
+    var t = el("text", { x: L.cx, y: L.cy - (lines.length - 1) * lh / 2 + 7 * L.fs, class: "rp-core-text", "text-anchor": "middle" }, core);
+    lines.forEach(function (ln, i) { var s = el("tspan", { x: L.cx, dy: i ? lh : 0 }, t); s.textContent = ln; });
 
     // edges: centre -> directions
     DATA.directions.forEach(function (d) {

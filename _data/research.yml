@@ -8,6 +8,7 @@
 # - Only facts stated in the explainer pages / papers belong here. Coursework does not belong here.
 
 identity: Understanding and building efficient, adaptive foundation models.
+core: Learn. Reason. Remember.   # short phrase in the centre of the research map
 intro: >-
   My research sits where machine learning foundations meet information theory, efficient inference and agentic
   intelligence. I try to explain what foundation models actually compute, and use that understanding to make them

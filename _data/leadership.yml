@@ -7,10 +7,7 @@
   role: Deputy Coordinator
   period: ""
   story: >-
-    Second-in-command at the Centre for Innovation's Electronics Club, the corner of campus where the
-    soldering irons never quite cool down. I helped keep a 30-plus-member team, its projects and its
-    workshops running, and learned that most of coordinating is turning "it works on my breadboard"
-    into "it works".
+    Deputy Coordinator of the Electronics Club at the Centre for Innovation, IIT Madras, helping coordinate the club's projects and workshops.
   highlight: Centre for Innovation, IIT Madras
   image: ""
   gallery: []
@@ -19,10 +16,7 @@
   role: Mentor
   period: ""
   story: >-
-    Whiteboards, worked examples and a lot of "wait, why does that work?" I mentored IIT-JEE
-    aspirants from underserved backgrounds one-on-one, untangling physics and maths problems,
-    building study plans that survive real life, and mostly helping students believe they belonged
-    in the room.
+    Mentored IIT-JEE aspirants from underserved backgrounds in one-on-one sessions, helping with mathematics and physics problem solving and study planning.
   highlight: One-on-one academic mentorship
   image: /assets/img/pors/avanti_cover.jpeg
   gallery:
@@ -34,9 +28,7 @@
   role: Powertrain Engineer
   period: ""
   story: >-
-    Raftar builds an electric Formula Student race car, and I lived in its low-voltage electronics:
-    designing and testing the circuitry, then wiring it into every other subsystem so the car would
-    behave when it mattered. It did. The team finished runner-up at Formula Bharat 2024.
+    Powertrain engineer on IIT Madras' electric Formula Student team. I designed and tested low-voltage EV circuitry and worked on integrating it with the rest of the car. The team finished runner-up at Formula Bharat 2024.
   highlight: Runner-up · Formula Bharat 2024
   image: /assets/img/pors/raftar_cover.jpg
   gallery:
@@ -49,12 +41,10 @@
   role: Core Member · Project Lead
   period: ""
   story: >-
-    I led a 40-student team teaching an AI to fuse musical genres on demand, nudging a song from
-    classical towards jazz without asking it twice. We played it live at the IIT Madras Open House
-    for 500+ visitors (and a few reporters), and the work grew into an arXiv paper.
+    Led a team of 40 students working on AI music generation across genres. We presented the project at the IIT Madras Open House to over 500 visitors, and the work led to an arXiv paper.
   highlight: 40 students · 500+ Open House visitors
   image: /assets/img/pors/ai_club_cover.jpg
-  link_label: Hear the music →
+  link_label: Listen to samples →
   link_url: /projects/5_project/#listen
   gallery:
     - /assets/img/pors/ai_club_cover.jpg
@@ -66,9 +56,7 @@
   role: Core Member
   period: ""
   story: >-
-    EERC exists to make research feel less mysterious to undergrads. With a 30-member crew I helped
-    run research socials, technical talks and candid professor interviews, so students could find a
-    lab, a mentor, or just a good question to chase.
+    Core member of the EE Research Club. I helped organise research socials, technical talks and professor interviews for a 30-member community, to help undergraduates get involved in research.
   highlight: A 30-member research community
   image: ""
   gallery: []

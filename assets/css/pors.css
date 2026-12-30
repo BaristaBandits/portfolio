@@ -1,6 +1,6 @@
 /* PoRs page: timeline, gallery, countries map. Uses al-folio theme variables so it follows light/dark mode. */
 .pors {
-  --pors-accent: var(--global-theme-color);
+  --pors-accent: var(--global-text-color);
   --pors-line: var(--global-divider-color);
   --pors-muted: var(--global-text-color-light);
   --pors-card: var(--global-card-bg-color);
@@ -41,7 +41,7 @@ html[data-theme="dark"] .pors {
   right: 10%;
   top: 11px;
   height: 2px;
-  background: linear-gradient(90deg, var(--pors-line), var(--pors-accent));
+  background: var(--global-text-color-light);
 }
 .tl-stop {
   display: flex;
@@ -158,7 +158,7 @@ html[data-theme="dark"] .pors {
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--pors-accent);
+  color: var(--pors-muted);
   margin-bottom: 0.2rem;
   font-weight: 600;
 }
@@ -193,7 +193,7 @@ html[data-theme="dark"] .pors {
     bottom: 12px;
     width: 2px;
     height: auto;
-    background: linear-gradient(180deg, var(--pors-line), var(--pors-accent));
+    background: var(--global-text-color-light);
   }
   .tl-stop {
     justify-content: flex-start;
@@ -242,7 +242,7 @@ html[data-theme="dark"] .pors {
 .gal-chip.is-active {
   background: var(--pors-accent);
   border-color: var(--pors-accent);
-  color: #fff;
+  color: var(--global-bg-color);
 }
 .gal {
   columns: 3 220px;
@@ -478,4 +478,14 @@ html[data-theme="dark"] .pors {
 }
 .tl-story {
   line-height: 1.7;
+}
+
+/* links in timeline cards: text colour, underlined */
+.tl-more {
+  color: var(--global-text-color);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tl-more:hover {
+  color: var(--global-text-color-light);
 }

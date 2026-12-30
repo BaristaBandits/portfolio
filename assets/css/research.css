@@ -163,7 +163,8 @@ html[data-theme="dark"] .rp [style*="--c"] {
 }
 .rp-core-text {
   font-family: var(--rp-serif);
-  font-size: calc(15.5px * var(--fs, 1));
+  font-size: calc(20px * var(--fs, 1));
+  font-style: italic;
   font-weight: 600;
   fill: var(--rp-ink);
 }
@@ -764,14 +765,13 @@ html[data-theme="dark"] .rp [style*="--c"] {
 
 /* map sizing + info panel */
 .rp-map {
-  max-width: 960px;
+  max-width: none;
   margin-left: auto;
   margin-right: auto;
 }
 .rp-map-cap {
-  align-items: flex-start;
-  border-top: 1px solid var(--rp-line);
-  padding-top: 0.7rem;
+  justify-content: flex-end;
+  padding-top: 0.4rem;
 }
 .rp-info {
   min-height: 4.6rem;
