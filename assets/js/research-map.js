@@ -291,6 +291,9 @@
 
   // ---------- boot ----------
   fig.classList.add("is-ready");
+  // start fully expanded so every project is visible without any interaction
+  DATA.directions.forEach(function (d) { state.expanded[d.key] = true; });
+  if (showAll) showAll.textContent = "Collapse all";
   draw();
   index();
   kick();
