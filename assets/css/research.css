@@ -811,3 +811,57 @@ html[data-theme="dark"] .rp [style*="--c"] {
     flex-direction: column-reverse;
   }
 }
+
+/* current research + project cards */
+.rp-current {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1.75rem;
+}
+.rp-now {
+  border-left: 2px solid var(--col);
+  padding-left: 1rem;
+  scroll-margin-top: 5rem;
+  transition: background 0.6s ease;
+}
+.rp-now p {
+  line-height: 1.65;
+  margin-bottom: 0.5rem;
+}
+.rp-now.is-flash,
+.rp-card-col.is-flash .card {
+  background: color-mix(in srgb, var(--col) 10%, transparent);
+}
+.rp-card-col {
+  scroll-margin-top: 5rem;
+}
+.rp-card-col .card {
+  transition: background 0.6s ease;
+}
+.rp-area .project-tag {
+  color: var(--col);
+}
+.rp-area-title {
+  margin-bottom: 0.8rem;
+}
+.rp-card-col .project-tag {
+  color: var(--col);
+}
+.rp-card-dirs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.8rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.75rem;
+  color: var(--rp-muted);
+}
+.rp-card-dirs span::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--col);
+  margin-right: 0.3rem;
+  vertical-align: 1px;
+}

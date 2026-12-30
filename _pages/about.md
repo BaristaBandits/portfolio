@@ -28,14 +28,12 @@ latest_posts:
   limit: 3 # leave blank to include all the blog posts
 ---
 
-Hi! I'm **Swathi Shree Narashiman**, an M.S. student in Electrical Engineering at [Stanford University](https://ee.stanford.edu/), with a background in Electrical Engineering and Computing from [IIT Madras](https://www.iitm.ac.in/).
+I'm a Master's student in Electrical Engineering at [Stanford University](https://ee.stanford.edu/){: .plain-link} and an [IIT Madras](https://www.iitm.ac.in/){: .plain-link} graduate, working at the intersection of machine learning theory and applied AI research.
 
-I study **language models as probability machines**: what their next-word guesses look like, how they build them from limited data, and what happens when those guesses go wrong. My toolkit draws on **information theory, statistics, theoretical machine learning, and mechanistic interpretability**. I'm currently working with **[Prof. Amin Saberi](https://profiles.stanford.edu/amin-saberi)** at Stanford on inference memory models.
+I'm particularly interested in understanding how intelligent models **learn, reason, and remember**, and in using those insights to make them more capable, efficient, and reliable. My research spans transformer internals, agentic memory, and multimodal learning, with publications at ICML, BMVC, NeurIPS and EMNLP. Prior to Stanford, I worked as a research intern at **[Fujitsu Research](https://www.fujitsu.com/global/about/research/){: .plain-link}** with [Ishan Jindal](https://ijindal.github.io/){: .plain-link} and [Mahesh Chandran](https://www.linkedin.com/in/maheshchandran/){: .plain-link}.
 
-Previously, I worked with **Ishan Jindal and Mahesh Chandran** at **[Fujitsu Research](https://www.fujitsu.com/global/about/research/)** on LLM agents and procedural memory, and with **[Prof. Nicolas Flammarion](https://people.epfl.ch/317566?lang=en)** and **[Prof. Haitham Al Hassanieh](https://people.epfl.ch/haitham.alhassanieh)** at EPFL on in-context learning and radar-based 3D reconstruction, respectively.
+I enjoy problems that demand both mathematical depth and hands-on engineering. Currently, I'm working with **[Prof. Amin Saberi](https://profiles.stanford.edu/amin-saberi)** at Stanford on efficient decision models and information retrieval from hybrid language model architectures, while exploring post-training and approaches to building safer, more interpretable AI systems.
 
-**Bachelor's Thesis:** Under the supervision of **[Prof. Andrew Thangaraj](https://www.ee.iitm.ac.in/andrew/)** at IIT Madras, I worked on *semantic smoothing for language models via distribution estimation and embeddings*, combining theoretical analysis with empirical evaluation to improve language-model perplexity.
+Along the way, I've been fortunate to work with [Andrew Thangaraj](https://www.ee.iitm.ac.in/andrew/){: .plain-link}, [Nicolas Flammarion](https://people.epfl.ch/317566?lang=en){: .plain-link}, [Haitham Al Hassanieh](https://people.epfl.ch/haitham.alhassanieh){: .plain-link}, [Nambi Seshadri](https://jacobsschool.ucsd.edu/people/profile/nambirajan-seshadri){: .plain-link}, and [Nitin Chandrachoodan](https://www.ee.iitm.ac.in/people/nitin-chandrachoodan/){: .plain-link}.
 
-Along the way, I was also fortunate to learn from **[Prof. Nitin Chandrachoodan](https://www.ee.iitm.ac.in/people/nitin-chandrachoodan/)**, **[Prof. Nambi Seshadri](https://jacobsschool.ucsd.edu/people/profile/nambirajan-seshadri)**, and **[Prof. Srikrishna Bhashyam](https://www.ee.iitm.ac.in/people/srikrishna-bhashyam/)** through undergraduate research projects at IIT Madras.
-
-Beyond research, I enjoy music, travelling, and the performing arts.
+I'm always happy to chat about research, exchange ideas, and explore new directions. Feel free to reach out!

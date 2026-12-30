@@ -7,12 +7,11 @@
 # - `selected: true` lists a project under "Selected research" (peer-reviewed work).
 # - Only facts stated in the explainer pages / papers belong here. Coursework does not belong here.
 
-identity: Understanding and building efficient, adaptive language models.
-narrative: I study the moment a language model makes a guess.
+identity: Understanding and building efficient, adaptive foundation models.
 intro: >-
   My research sits where machine learning foundations meet information theory, efficient inference and agentic
-  intelligence. I try to explain what language models actually compute, and use that understanding to make them
-  cheaper to run and better at adapting to new information.
+  intelligence. I try to explain what foundation models actually compute, and use that understanding to make them
+  faster, cheaper to run and better at adapting to new information.
 
 directions:
   - key: foundations
@@ -49,6 +48,7 @@ directions:
 projects:
   - id: state-retrieval
     slug: ""
+    map: { angle: 40, r: 0.62 }
     status: ongoing
     title: Retrieval from Recurrent Memory States
     label: Recurrent-state retrieval
@@ -65,6 +65,30 @@ projects:
       Precompute one memory state per document with a frozen recurrent model (Gated DeltaNet), then study how to
       score, select and combine stored states at query time, comparing against standard text retrieval and against
       reading the full context.
+    contribution: ""
+    findings: []
+    links:
+      paper: ""
+      code: ""
+
+  - id: snap-decision
+    slug: ""
+    map: { angle: 14, r: 0.5 }
+    status: ongoing
+    title: Snap Decision Models
+    label: Snap decision models
+    venue: Ongoing research
+    year: ""
+    affiliation: Stanford University, with Prof. Amin Saberi and Prof. Azalia Mirhoseini
+    directions: [efficient, agentic]
+    summary: Reusable precomputed memory states for fast long-context decision making.
+    question: >-
+      Decision models score a fixed set of choices in a single forward pass, but slow down as the retrieved context
+      grows, and that context changes with every query. Can documents be encoded once and reused across queries?
+    approach: >-
+      Encode each document once offline and store its per-layer memory states; at query time, load only the states
+      of the retrieved documents and process the query. The model is adapted to reason over independently encoded
+      documents by distillation from a full-attention teacher.
     contribution: ""
     findings: []
     links:
@@ -157,7 +181,7 @@ projects:
     status: published
     title: From Trajectories to Workflows
     label: Procedural memory
-    venue: REALM Workshop
+    venue: REALM Workshop @ EMNLP
     year: "2026"
     affiliation: Fujitsu Research of India (internship, with Ishan Jindal and Mahesh Chandran)
     authors: Swathi Shree Narashiman, Ishan Jindal, Mahesh Chandran
