@@ -12,7 +12,7 @@ profile:
     <p>Department of Electrical Engineering</p>
     <p> Stanford</p>
     <p>California, USA</p>
-  travel_map: true # small countries-visited map under the photo
+  travel_map: false # map now lives at the bottom of the PoRs page
 
 selected_papers: true # includes a list of papers marked as "selected={true}"
 social: true # includes social icons at the bottom of the page

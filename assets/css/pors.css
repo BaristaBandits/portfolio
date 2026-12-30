@@ -489,3 +489,12 @@ html[data-theme="dark"] .pors {
 .tl-more:hover {
   color: var(--global-text-color-light);
 }
+
+/* travel map at the bottom of the page */
+.pors-travel .travel {
+  max-width: 720px;
+  margin-top: 0.5rem;
+}
+.pors-travel .travel-label {
+  display: none;
+}
