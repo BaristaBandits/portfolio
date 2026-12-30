@@ -30,7 +30,7 @@ latest_posts:
 
 I'm a Master's student in Electrical Engineering at [Stanford University](https://ee.stanford.edu/) and an [IIT Madras](https://www.iitm.ac.in/) graduate, working at the intersection of machine learning theory and applied AI research.
 
-I'm particularly interested in understanding how intelligent models **learn, reason, and remember**, and in using those insights to make them more capable, efficient, and reliable. My research spans transformer internals and agentic memory, with publications at ICML, BMVC, NeurIPS and EMNLP. Previously, I worked as a research intern at **[Fujitsu Research](https://www.fujitsu.com/global/about/research/){: .plain-link}** with [Ishan Jindal](https://ijindal.github.io/){: .plain-link} and [Mahesh Chandran](https://www.linkedin.com/in/maheshchandran/){: .plain-link}.
+I want to understand how models **learn, reason, and adapt**, and use what I find to make them faster and more reliable. My research spans transformer internals and agentic memory, with publications at ICML, BMVC, NeurIPS and EMNLP. Previously, I worked as a research intern at **[Fujitsu Research](https://www.fujitsu.com/global/about/research/){: .plain-link}** with [Ishan Jindal](https://ijindal.github.io/){: .plain-link} and [Mahesh Chandran](https://www.linkedin.com/in/maheshchandran/){: .plain-link}.
 
 I enjoy problems that demand both mathematical depth and hands-on engineering. Currently, I'm working with **[Prof. Amin Saberi](https://profiles.stanford.edu/amin-saberi)** at Stanford on **efficient decision models** and information retrieval from hybrid language model architectures, while exploring **post-training** and approaches to building **safer, more interpretable AI systems**.
 
