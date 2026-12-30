@@ -211,40 +211,10 @@
   projects.forEach(function (p) { byId[p.id] = p; });
   function projById(id) { return byId[id]; }
 
-  // ---------- info panel (below the map) ----------
-  var info = fig.querySelector(".rp-info");
-  var infoDefault = info ? info.innerHTML : "";
-  function setInfo(parts) {
-    if (!info) return;
-    info.innerHTML = "";
-    if (!parts) { info.innerHTML = infoDefault; info.classList.remove("is-on"); return; }
-    parts.forEach(function (pt) {
-      var e = document.createElement(pt.href ? "a" : "span");
-      e.className = pt.cls; e.textContent = pt.text;
-      if (pt.href) { e.href = pt.href; e.addEventListener("click", function (ev) { ev.preventDefault(); pt.go(); }); }
-      info.appendChild(e);
-    });
-    info.classList.add("is-on");
-  }
-  function showTip(n) {
-    var p = n.p;
-    var venue = p.status === "ongoing" ? "Ongoing research" : (p.venue || "") + (p.year ? " " + p.year : "");
-    setInfo([
-      { cls: "rp-info-venue", text: venue },
-      { cls: "rp-info-title", text: p.title },
-      { cls: "rp-info-sum", text: p.summary },
-      { cls: "rp-info-go", text: "Go to project ↓", href: "#p-" + p.id, go: function () { go(p); } },
-    ]);
-  }
-  function showDirInfo(d) {
-    var n = projects.filter(function (p) { return p.directions.indexOf(d.key) >= 0; }).length;
-    setInfo([
-      { cls: "rp-info-venue", text: n + " project" + (n === 1 ? "" : "s") },
-      { cls: "rp-info-title", text: d.title },
-      { cls: "rp-info-sum", text: d.blurb },
-    ]);
-  }
-  function hideTip() { if (!state.focusProject) setInfo(null); }
+  // No hover text: highlighting the connected nodes and edges is the only hover feedback.
+  function showTip() {}
+  function showDirInfo() {}
+  function hideTip() {}
   function go(p) {
     var target = document.getElementById("p-" + p.id);
     if (!target) return;
