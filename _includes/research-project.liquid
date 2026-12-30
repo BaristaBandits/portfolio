@@ -1,0 +1,49 @@
+{% comment %} One project's detailed section on /projects/. Usage: include research-project.liquid p=project {% endcomment %}
+{% assign p = include.p %}
+{% assign d0 = site.data.research.directions | where: 'key', p.directions[0] | first %}
+<article class="rp-project{% if p.status == 'ongoing' %} is-ongoing{% endif %}" id="p-{{ p.id }}" style="--c: {{ d0.color }}; --cd: {{ d0.color_dark }}">
+  <header class="rp-project-head">
+    <p class="rp-meta">
+      {% if p.status == 'ongoing' %}<span class="rp-status">Ongoing</span>{% else %}<span class="rp-venue">{{ p.venue }}{% if p.year != '' %} {{ p.year }}{% endif %}</span>{% endif %}
+      {% if p.affiliation != '' %}<span class="rp-aff">{{ p.affiliation }}</span>{% endif %}
+    </p>
+    <h3 class="rp-project-title">{{ p.title }}</h3>
+    <p class="rp-dirs">
+      {% for k in p.directions %}
+        {% assign dd = site.data.research.directions | where: 'key', k | first %}
+        <a href="#area-{{ dd.key }}" style="--c: {{ dd.color }}; --cd: {{ dd.color_dark }}">{{ dd.title }}</a>
+      {% endfor %}
+    </p>
+  </header>
+  <div class="rp-project-body">
+    <dl class="rp-facts">
+      <dt>Question</dt>
+      <dd>{{ p.question }}</dd>
+      <dt>Approach</dt>
+      <dd>{{ p.approach }}</dd>
+      {% if p.contribution != '' %}
+        <dt>My role</dt>
+        <dd>{{ p.contribution }}</dd>
+      {% endif %}
+      {% if p.findings.size > 0 %}
+        <dt>Findings</dt>
+        <dd>
+          <ul class="rp-findings">
+            {% for f in p.findings %}<li>{{ f }}</li>{% endfor %}
+          </ul>
+        </dd>
+      {% endif %}
+    </dl>
+    {% assign scene = p.slug %}{% if scene == '' %}{% assign scene = p.id %}{% endif %}
+    <figure class="rp-guess" data-guess="{{ scene }}">
+      <svg viewBox="0 0 640 330" role="img" aria-label="Toy animation illustrating the idea of {{ p.title | escape }}"></svg>
+      <figcaption>Toy illustration <button type="button" class="rp-replay">Replay</button></figcaption>
+    </figure>
+  </div>
+  <p class="rp-links">
+    {% if p.slug != '' %}<a class="rp-primary" href="{{ '/projects/' | append: p.slug | append: '/' | relative_url }}">Read the interactive explainer →</a>{% endif %}
+    {% if p.links.paper != '' %}<a href="{{ p.links.paper | relative_url }}">{% if p.status == 'report' %}Report{% else %}Paper{% endif %}</a>{% endif %}
+    {% if p.links.code != '' %}<a href="{{ p.links.code }}">Code</a>{% endif %}
+    {% if p.links.demo %}<a href="{{ p.links.demo }}">Demo</a>{% endif %}
+  </p>
+</article>

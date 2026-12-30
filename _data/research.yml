@@ -1,0 +1,276 @@
+# Research map for /projects/.
+# - `directions`: the research directions around the centre of the map (order = position, clockwise from the top).
+# - `projects`: every research project. `directions` lists the direction keys it belongs to; the FIRST one is its
+#   primary area (where its detailed section appears). `status: ongoing` marks unpublished work in progress.
+# - `slug` is the file name in _projects/ (its explainer page). Leave it empty for projects without an explainer.
+# - optional `map: { angle, r }` places a shared project by hand (angle in degrees, 90 = straight down; r as a fraction of the ring).
+# - `selected: true` lists a project under "Selected research" (peer-reviewed work).
+# - Only facts stated in the explainer pages / papers belong here. Coursework does not belong here.
+
+identity: Understanding and building efficient, adaptive language models.
+narrative: I study the moment a language model makes a guess.
+intro: >-
+  My research sits where machine learning foundations meet information theory, efficient inference and agentic
+  intelligence. I try to explain what language models actually compute, and use that understanding to make them
+  cheaper to run and better at adapting to new information.
+
+directions:
+  - key: foundations
+    title: Language Model Foundations
+    short: Foundations
+    blurb: What language models compute, and why.
+    color: "#5b7ea4"
+    color_dark: "#8fb0d6"
+  - key: efficient
+    title: Efficient AI and Architectures
+    short: Efficient AI
+    blurb: Doing more with less memory, data and compute.
+    color: "#4f8f80"
+    color_dark: "#86c4b4"
+  - key: agentic
+    title: Agentic Intelligence
+    short: Agents
+    blurb: Systems that remember and improve with experience.
+    color: "#a7834a"
+    color_dark: "#d8b47a"
+  - key: applied
+    title: Applied ML and Engineering
+    short: Applied ML
+    blurb: Taking the ideas to compression, music and radar.
+    color: "#7a6aa3"
+    color_dark: "#b0a2d6"
+  - key: trustworthy
+    title: Trustworthy AI
+    short: Trustworthy AI
+    blurb: When and how model predictions go wrong.
+    color: "#a8696a"
+    color_dark: "#d99c9c"
+
+projects:
+  - id: state-retrieval
+    slug: ""
+    status: ongoing
+    title: Retrieval from Recurrent Memory States
+    label: Recurrent-state retrieval
+    venue: Ongoing research
+    year: ""
+    affiliation: Stanford University, with Prof. Amin Saberi
+    directions: [efficient, agentic]
+    summary: Can a recurrent language model's compressed memory state act as a searchable store of what it has read?
+    question: >-
+      Recurrent language models summarise everything they read in a fixed-size memory state. Can those stored
+      states be searched and reused directly, so a model can find and answer from earlier documents without
+      re-reading their text?
+    approach: >-
+      Precompute one memory state per document with a frozen recurrent model (Gated DeltaNet), then study how to
+      score, select and combine stored states at query time, comparing against standard text retrieval and against
+      reading the full context.
+    contribution: ""
+    findings: []
+    links:
+      paper: ""
+      code: ""
+
+  - id: logits
+    selected: true
+    slug: language-model-logits
+    status: published
+    title: The Geometry of Language Model Logits
+    label: Logit geometry
+    venue: NeurIPS Workshop (PriGM)
+    year: "2026"
+    affiliation: IIT Madras
+    authors: Swathi Shree Narashiman, Aravind Ramana Venkatramanan, Nambi Seshadri
+    directions: [foundations, trustworthy]
+    summary: Sorted logits fall on a near-perfect line in log-rank; part of it is generic, its slope is learned.
+    question: >-
+      When a model's next-token scores are sorted, what structure appears, and how much of it is learned rather
+      than a side effect of sorting?
+    approach: >-
+      Fit the sorted top-2,000 logits to z(r) ≈ μ − α·log r across models and contexts, and compare against sorted
+      random samples from bounded, light-tailed and heavier-tailed distributions.
+    contribution: ""
+    findings:
+      - "Log-rank fits explain the sorted logits with mean R² ≈ 0.99."
+      - "Untrained models have slope ≈ 0.2; trained models 1.4–1.7, about 8× steeper."
+    links:
+      paper: https://arxiv.org/abs/2610.18520
+      code: ""
+
+  - id: induction
+    selected: true
+    slug: 2_project
+    status: published
+    title: Induction Heads Interpolate N-Grams
+    label: Induction heads
+    venue: ICML
+    year: "2026"
+    affiliation: EPFL (summer research internship)
+    authors: Francesco D'Angelo, Oguz Kaan Yuksel, Swathi Shree Narashiman, Nicolas Flammarion
+    directions: [foundations]
+    summary: Induction heads implement smoothed n-gram estimators, not just exact-match copying.
+    question: What estimator do induction heads actually implement during in-context learning?
+    approach: >-
+      A hand-built two-layer transformer on order-2 Markov chains, where partial context matches get exponentially
+      weighted votes (Jelinek–Mercer-like) and a beginning-of-sequence token adds pseudo-counts (add-α),
+      compared with trained transformers.
+    contribution: Worked on understanding the mechanisms behind in-context learning.
+    findings:
+      - "One circuit carries two smoothing mechanisms."
+      - "With two tunable numbers, the hand-built circuit matches trained transformers on the hardest task."
+      - "Three model types end up with the same attention pattern."
+    links:
+      paper: https://arxiv.org/abs/2607.02800
+      code: ""
+
+  - id: smoothing
+    selected: true
+    slug: 1_project
+    status: published
+    title: Semantic Smoothing for Language Models
+    label: Semantic smoothing
+    venue: IEEE ITW
+    year: "2026"
+    affiliation: IIT Madras (bachelor's thesis, with Prof. Andrew Thangaraj)
+    authors: Haricharan Balasundaram, Swathi Shree Narashiman, Pranay Mathur, Andrew Thangaraj
+    directions: [foundations, efficient]
+    summary: Rare words borrow statistics from semantically similar words, with matching upper and lower bounds.
+    question: >-
+      Can rare words borrow next-word statistics from semantically similar words, and by how much does that
+      provably help?
+    approach: >-
+      Decompose perplexity into per-context KL estimation; under Lipschitz-logit models, embedding proximity implies
+      KL proximity. Interpolate a word's own counts with its neighbours' distributions, with risk min(d/n, Δ) and a
+      matching lower bound; tested on synthetic data and WikiText-103 bigrams with Word2Vec, GloVe and GPT-2 embeddings.
+    contribution: ""
+    findings:
+      - "Add-constant perplexity 700 → 520."
+      - "Kneser–Ney perplexity 310 → 295."
+      - "GPT-2 tokens: 240 → under 200."
+    links:
+      paper: https://arxiv.org/abs/2605.07994
+      code: https://github.com/BaristaBandits/Distribution_Estimation
+
+  - id: workflows
+    selected: true
+    slug: procedural-memory
+    status: published
+    title: From Trajectories to Workflows
+    label: Procedural memory
+    venue: REALM Workshop
+    year: "2026"
+    affiliation: Fujitsu Research of India (internship, with Ishan Jindal and Mahesh Chandran)
+    authors: Swathi Shree Narashiman, Ishan Jindal, Mahesh Chandran
+    directions: [agentic]
+    summary: Bounded agent memory by consolidating experience into one editable workflow per task family.
+    question: >-
+      Can an agent's procedural memory stay bounded by consolidating experience into one editable workflow per
+      task family, instead of storing every trajectory?
+    approach: >-
+      Each workflow holds environment knowledge, a procedure and failure guidance; it is updated online from LLM
+      summaries and retrieved by a task classifier. Evaluated on ALFWorld and ScienceWorld with Qwen2.5-32B and
+      GPT-5.1-mini against MemP.
+    contribution: ""
+    findings:
+      - "3.5× less memory on average, up to 9.1×."
+      - "ALFWorld success 80.0% vs 79.5% (Qwen2.5-32B)."
+    links:
+      paper: https://aclanthology.org/2026.realm-1.78/
+      code: ""
+
+  - id: hallucination
+    slug: 3_project
+    status: report
+    title: Hallucinations as a Noisy Channel
+    label: Hallucination channel
+    venue: Undergraduate research report
+    year: ""
+    affiliation: IIT Madras (with Prof. Nambi Seshadri and Prof. Srikrishna Bhashyam)
+    authors: Swathi Narashiman, Nambirajan Seshadri, Srikrishna Bhashyam
+    directions: [trustworthy]
+    summary: Inject errors into the logits and measure how far they propagate through generation.
+    question: >-
+      If errors are injected into a model's logits, how far do they spread through autoregressive generation, and
+      does the model recover?
+    approach: >-
+      Attack GPT-2 small in logit space (forced lower-ranked tokens, probabilistic forcing, several noise families,
+      prompt erasure) and score outputs with BLEU, perplexity, semantic similarity and hallucination ratings.
+    contribution: ""
+    findings:
+      - "Forcing the 10th-best word at every step pushes perplexity to about 100."
+      - "Hallucination rating rises from 0.1 (top word) to 0.95 (10th-best word)."
+    links:
+      paper: /assets/pdf/project_report.pdf
+      code: ""
+
+  - id: alphazip
+    slug: 4_project
+    status: published
+    title: "AlphaZip: Neural Network-Enhanced Lossless Text Compression"
+    label: AlphaZip
+    venue: arXiv
+    year: "2024"
+    affiliation: IIT Madras (with Prof. Nitin Chandrachoodan)
+    authors: Swathi Shree Narashiman, Nitin Chandrachoodan
+    directions: [efficient, applied]
+    map: { angle: 90, r: 0.72 }   # sit between Applied ML and Agentic, below the centre
+    summary: Store the rank of each token under a language model, then compress the ranks.
+    question: Can a language model's next-token predictions make lossless text compression better than classic tools?
+    approach: >-
+      GPT-2 ranks each true token given its context; the rank sequence is compressed with gzip or Brotli, with
+      larger models, fine-tuning and distillation as variations.
+    contribution: ""
+    findings:
+      - "Compression ratio 2.20× with gzip alone, 3.47× with GPT-2 + gzip."
+      - "Best 4.65× (distilled GPT-2 + Brotli)."
+    links:
+      paper: https://arxiv.org/abs/2409.15046
+      code: https://github.com/Swathi-Shree-Narashiman/AlphaZip
+
+  - id: music
+    slug: 5_project
+    status: published
+    title: Genre Steering for Music Generation
+    label: Genre steering
+    venue: arXiv
+    year: "2025"
+    affiliation: AI Club, IIT Madras
+    authors: Swathi Narashiman, Pranay Mathur, Dipanshu Panda, Jayden Koshy Joe, Harshith M R, Anish Veerakumar, Aniruddh Krishna, Keerthiharan A
+    directions: [applied]
+    summary: Steer MusicGen's residual stream to change genre at inference time, without retraining.
+    question: Can genre be controlled at inference time by steering a music model's internal activations instead of prompting or retraining?
+    approach: >-
+      Pick the layer where genres cluster best, learn genre directions with a linear probe, and add them to
+      MusicGen's residual stream during generation; evaluated with CLAP and a blind A/B listening test.
+    contribution: ""
+    findings:
+      - "24 listeners in a blind A/B test."
+      - "Musicians chose the steered clip 74–81% of the time; non-musicians 60–73%."
+    links:
+      paper: https://arxiv.org/abs/2506.10225
+      code: ""
+      demo: https://controllable-genre-fusion.github.io/
+
+  - id: rfconstruct
+    selected: true
+    slug: 6_project
+    status: published
+    title: "RFconstruct: 3D Shape Reconstruction from Autonomous Driving Radars"
+    label: RFconstruct
+    venue: BMVC
+    year: "2025"
+    affiliation: EPFL (Summer@EPFL, SENS Lab, with Prof. Haitham Al Hassanieh)
+    authors: Samah Hussein, Junfeng Guan, Swathi Shree Narashiman, Saurabh Gupta, Haitham Hassanieh
+    directions: [applied]
+    summary: Complete 3D shapes of cars, bikes and pedestrians from sparse commercial radar point clouds.
+    question: Can full 3D shapes be rebuilt from the sparse, specular point clouds of commercial mmWave radars?
+    approach: >-
+      Fuse two orthogonal 77 GHz radars with odometry-aware temporal stacking, and complete shapes with a point
+      completion encoder–decoder and an auxiliary classifier; trained on synthetic data and fine-tuned on real data.
+    contribution: ""
+    findings:
+      - "2.01 cm Chamfer distance after fine-tuning, the best of the compared methods."
+      - "Trained on 41,168 synthetic examples from 2,573 models."
+    links:
+      paper: https://bmva-archive.org.uk/bmvc/2025/assets/papers/Paper_399/paper.pdf
+      code: ""

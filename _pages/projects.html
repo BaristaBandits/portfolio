@@ -6,79 +6,141 @@ nav: true
 nav_order: 3
 ---
 
-<link rel="stylesheet" href="{{ '/assets/css/projects.css' | relative_url }}?v=1">
+{% assign R = site.data.research %}
+<link rel="stylesheet" href="{{ '/assets/css/research.css' | relative_url }}?v=2">
+<script type="application/json" id="rp-data">{{ R | jsonify }}</script>
 
-<section class="ph" data-ph>
-  <p class="ph-kicker">Research</p>
-  <h2 class="ph-headline">I study the moment a language model <em>makes a guess.</em></h2>
-  <p class="ph-sub">Every step, a model turns everything it has read into a probability for every possible next word. Each of my projects looks at that one guess from a different angle: its shape, how it is built from scarce data, how it breaks, and what else it can do.</p>
+<div class="rp">
 
-  <div class="ph-grid">
-    <div class="ph-stage-wrap">
-      <figure class="ph-stage">
-        <svg viewBox="0 0 640 330" role="img" aria-label="Animated illustration of a language model's next-word probabilities, changing for each project"></svg>
-      </figure>
-      <div class="ph-cap" aria-live="polite">
-        <span class="ph-cap-tag"></span>
-        <h3 class="ph-cap-title"></h3>
-        <p class="ph-cap-text"></p>
-        <a class="ph-cap-link" href="#">Read the explainer →</a>
-      </div>
-    </div>
-
-    <nav class="ph-lenses" aria-label="Projects">
-      {% for group in site.data.project_groups %}
-        <p class="ph-group">{{ group.title }}</p>
-        {% for slug in group.projects %}
-          {% assign project = site.projects | where: 'slug', slug | first %}
-          {% if project %}
-            <button
-              class="ph-lens"
-              aria-pressed="false"
-              data-lens="{{ slug }}"
-              data-title="{{ project.title | escape }}"
-              data-tag="{{ project.tag | escape }}"
-              data-caption="{{ project.hero_caption | escape }}"
-              data-href="{{ project.url | relative_url }}"
-            >
-              <span class="ph-lens-title">{{ project.title }}</span>
-              <span class="ph-lens-tag">{{ project.tag }}</span>
-            </button>
-          {% endif %}
-        {% endfor %}
-      {% endfor %}
-    </nav>
+<!-- A. Introduction -->
+<header class="rp-intro">
+  <p class="rp-kicker">Research</p>
+  <h2 class="rp-identity">{{ R.identity }}</h2>
+  <p class="rp-narrative">{{ R.narrative }}</p>
+  <p class="rp-lead">{{ R.intro }}</p>
+  <div class="rp-toggle" role="tablist" aria-label="View">
+    <button role="tab" aria-selected="true" aria-controls="rp-view-map" class="is-active" data-view="map">Research map</button>
+    <button role="tab" aria-selected="false" aria-controls="rp-view-pubs" data-view="pubs">Publication list</button>
   </div>
-  <p class="ph-foot">Pick a project to see its idea in motion. The animations are toy illustrations; the real results are in each explainer.</p>
-</section>
+</header>
 
-<section class="ph-proof">
-  <div><span class="ph-proof-label">Published at</span><span class="ph-proof-items">ICML 2026 · NeurIPS 2026 Workshop · IEEE ITW 2026 · REALM @ ACL 2026 · BMVC 2025</span></div>
-  <div><span class="ph-proof-label">Research at</span><span class="ph-proof-items">Stanford · EPFL · Fujitsu Research · IIT Madras</span></div>
-</section>
+<div id="rp-view-map" class="rp-view" role="tabpanel">
 
-{% for group in site.data.project_groups %}
-<section class="project-group">
-  <h2 class="project-group-title">{{ group.title }}</h2>
-  <p class="project-group-intro">{{ group.intro }}</p>
-  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 portfolio-projects">
-    {% for slug in group.projects %}
-      {% assign project = site.projects | where: 'slug', slug | first %}
-      {% if project %}
-        <div class="col mb-4">
-          <a class="card h-100 hoverable portfolio-project-card" href="{{ project.url | relative_url }}">
-            {% if project.img %}<img class="card-img-top" src="{{ project.img | relative_url }}" alt="{{ project.title | escape }}" loading="lazy">{% endif %}
-            <div class="card-body">
-              {% if project.tag %}<span class="project-tag">{{ project.tag }}</span>{% endif %}
-              <h3 class="card-title">{{ project.title | escape }}</h3>
-              <p class="card-text">{{ project.description | escape }}</p>
-            </div>
-          </a>
+  <!-- B. Research map -->
+  <figure class="rp-map" data-rp-map>
+    <svg role="img" aria-labelledby="rp-map-title rp-map-desc" viewBox="0 0 960 600">
+      <title id="rp-map-title">Research map</title>
+      <desc id="rp-map-desc">{{ R.identity }} Surrounded by five research directions, each linked to its projects.</desc>
+    </svg>
+    <figcaption class="rp-map-cap">
+      <div class="rp-info" aria-live="polite"><span class="rp-info-sum">Select a research direction to expand its projects. Hover over any node to see how it connects; select a project to jump to its details.</span></div>
+      <button class="rp-showall" type="button">Show all projects</button>
+    </figcaption>
+
+    <!-- Readable without JavaScript; kept for screen readers once the map is drawn. -->
+    <ul class="rp-map-list">
+      {% for d in R.directions %}
+        <li style="--c: {{ d.color }}; --cd: {{ d.color_dark }}">
+          <strong>{{ d.title }}</strong> <span class="rp-muted">{{ d.blurb }}</span>
+          <ul>
+            {% for p in R.projects %}
+              {% if p.directions contains d.key %}
+                <li><a href="#p-{{ p.id }}">{{ p.title }}</a>{% if p.status == 'ongoing' %} <span class="rp-muted">(ongoing)</span>{% endif %}</li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        </li>
+      {% endfor %}
+    </ul>
+  </figure>
+
+  <!-- C. Current research -->
+  <section class="rp-section" aria-labelledby="rp-current">
+    <h2 id="rp-current" class="rp-h">Current research at Stanford</h2>
+    {% for p in R.projects %}
+      {% if p.status == 'ongoing' %}
+        {% include research-project.liquid p=p %}
+      {% endif %}
+    {% endfor %}
+  </section>
+
+  <!-- D. Selected research -->
+  <section class="rp-section" aria-labelledby="rp-selected">
+    <h2 id="rp-selected" class="rp-h">Selected research</h2>
+    <ol class="rp-selected">
+      {% for p in R.projects %}
+        {% if p.selected %}
+          {% assign d0 = R.directions | where: 'key', p.directions[0] | first %}
+          <li style="--c: {{ d0.color }}; --cd: {{ d0.color_dark }}">
+            <span class="rp-sel-venue">{{ p.venue }}{% if p.year != '' %} {{ p.year }}{% endif %}</span>
+            <a class="rp-sel-title" href="#p-{{ p.id }}">{{ p.title }}</a>
+            <span class="rp-sel-sum">{{ p.summary }}</span>
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ol>
+  </section>
+
+  <!-- E. Projects by research area -->
+  <section class="rp-section" aria-labelledby="rp-areas">
+    <h2 id="rp-areas" class="rp-h">Projects by research area</h2>
+    {% for d in R.directions %}
+      {% assign shown = 0 %}
+      {% for p in R.projects %}{% if p.directions[0] == d.key and p.status != 'ongoing' %}{% assign shown = shown | plus: 1 %}{% endif %}{% endfor %}
+      {% if shown > 0 %}
+        <div class="rp-area" id="area-{{ d.key }}" style="--c: {{ d.color }}; --cd: {{ d.color_dark }}">
+          <h3 class="rp-area-title">{{ d.title }}</h3>
+          <p class="rp-area-blurb">{{ d.blurb }}</p>
+          {% for p in R.projects %}
+            {% if p.directions[0] == d.key and p.status != 'ongoing' %}
+              {% include research-project.liquid p=p %}
+            {% endif %}
+          {% endfor %}
         </div>
       {% endif %}
     {% endfor %}
-  </div>
-</section>
-{% endfor %}
+  </section>
+</div>
 
-<script src="{{ '/assets/js/projects-hero.js' | relative_url }}?v=1"></script>
+<!-- Publication list -->
+<div id="rp-view-pubs" class="rp-view" role="tabpanel">
+  <h2 class="rp-h">Publications and reports</h2>
+  <ol class="rp-pubs">
+    {% assign pubs = R.projects | where_exp: 'p', "p.status != 'ongoing'" | sort: 'year' | reverse %}
+    {% for p in pubs %}
+      <li>
+        <span class="rp-pub-title">{% if p.slug != '' %}<a href="{{ '/projects/' | append: p.slug | append: '/' | relative_url }}">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}</span>
+        <span class="rp-pub-authors">{{ p.authors | replace: 'Swathi Shree Narashiman', '<b>Swathi Shree Narashiman</b>' | replace: 'Swathi Narashiman', '<b>Swathi Narashiman</b>' }}</span>
+        <span class="rp-pub-venue">{{ p.venue }}{% if p.year != '' %}, {{ p.year }}{% endif %}</span>
+        <span class="rp-links">
+          {% if p.links.paper != '' %}<a href="{{ p.links.paper | relative_url }}">{% if p.status == 'report' %}Report{% else %}Paper{% endif %}</a>{% endif %}
+          {% if p.links.code != '' %}<a href="{{ p.links.code }}">Code</a>{% endif %}
+          {% if p.links.demo %}<a href="{{ p.links.demo }}">Demo</a>{% endif %}
+          {% if p.slug != '' %}<a href="{{ '/projects/' | append: p.slug | append: '/' | relative_url }}">Explainer</a>{% endif %}
+        </span>
+      </li>
+    {% endfor %}
+  </ol>
+</div>
+
+</div>
+
+<script src="{{ '/assets/js/guess-scenes.js' | relative_url }}?v=2"></script>
+<script src="{{ '/assets/js/research-map.js' | relative_url }}?v=5"></script>
+<script>
+  (function () {
+    var root = document.querySelector(".rp");
+    root.classList.add("js");
+    var tabs = root.querySelectorAll(".rp-toggle button");
+    function show(view) {
+      tabs.forEach(function (t) {
+        var on = t.getAttribute("data-view") === view;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      });
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { show(t.getAttribute("data-view")); }); });
+    show(location.hash === "#publications" ? "pubs" : "map");
+  })();
+</script>
