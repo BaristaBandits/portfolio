@@ -8,7 +8,7 @@
 # - Only facts stated in the explainer pages / papers belong here. Coursework does not belong here.
 
 identity: Understanding and building efficient, adaptive foundation models.
-core: Learn. Reason. Remember.   # short phrase in the centre of the research map
+core: How models learn, reason and adapt   # short phrase in the centre of the research map
 intro: >-
   My research sits where machine learning foundations meet information theory, efficient inference and agentic
   intelligence. I try to explain what foundation models actually compute, and use that understanding to make them
@@ -56,6 +56,7 @@ projects:
     venue: Ongoing research
     year: ""
     affiliation: Stanford University, with Prof. Amin Saberi
+    affiliation_html: '<strong>Stanford University</strong>, with <a class="rp-adv" href="https://profiles.stanford.edu/amin-saberi">Prof. Amin Saberi</a>'
     directions: [efficient, agentic]
     summary: Can a recurrent language model's compressed memory state act as a searchable store of what it has read?
     question: >-
@@ -81,6 +82,7 @@ projects:
     venue: Ongoing research
     year: ""
     affiliation: Stanford University, with Prof. Amin Saberi and Prof. Azalia Mirhoseini
+    affiliation_html: '<strong>Stanford University</strong>, with <a class="rp-adv" href="https://profiles.stanford.edu/amin-saberi">Prof. Amin Saberi</a> and <a class="rp-adv" href="https://www.azaliamirhoseini.com/">Prof. Azalia Mirhoseini</a>'
     directions: [efficient, agentic]
     summary: Reusable precomputed memory states for fast long-context decision making.
     question: >-

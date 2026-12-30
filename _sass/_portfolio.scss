@@ -138,3 +138,20 @@ a.plain-link {
     text-decoration: none;
   }
 }
+
+// About page: compact contact icons directly under the about text.
+.social.about-social {
+  text-align: left;
+  margin: 0.25rem 0 1.25rem;
+  .contact-icons {
+    font-size: 1.5rem;
+    a {
+      margin-right: 0.55rem;
+      img {
+        width: 1.4rem;
+        height: 1.4rem;
+        margin-bottom: 0;
+      }
+    }
+  }
+}

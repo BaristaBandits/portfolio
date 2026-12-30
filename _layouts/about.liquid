@@ -43,6 +43,13 @@ layout: default
 
     <div>{{ content }}</div>
 
+    <!-- Contact icons, right under the about text -->
+    {% if page.social %}
+      <div class="social about-social">
+        <div class="contact-icons">{% social_links %}</div>
+      </div>
+    {% endif %}
+
     <!-- News -->
     {% if page.announcements and page.announcements.enabled %}
       <div class="about-news">
@@ -70,14 +77,7 @@ layout: default
       {% include selected_papers.liquid %}
     {% endif %}
 
-    <!-- Social -->
-    {% if page.social %}
-      <div class="social">
-        <div class="contact-icons">{% social_links %}</div>
 
-        <div class="contact-note">{{ site.contact_note }}</div>
-      </div>
-    {% endif %}
 
     {% if site.newsletter and site.newsletter.enabled and site.footer_fixed %}
       {% include newsletter.liquid center=true %}

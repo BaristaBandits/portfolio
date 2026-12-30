@@ -36,8 +36,8 @@
   function computeLayout() {
     var narrow = fig.clientWidth < 640;
     var L = narrow
-      ? { W: 640, H: 680, rx: 185, ry: 210, ox: 250, oy: 292, cr: 80, wrap: 17, fs: 1.3, narrow: true }
-      : { W: 1120, H: 650, rx: 292, ry: 214, ox: 405, oy: 300, cr: 84, wrap: 18, fs: 1.12, narrow: false };
+      ? { W: 640, H: 680, rx: 185, ry: 210, ox: 250, oy: 292, cr: 90, wrap: 17, fs: 1.3, narrow: true }
+      : { W: 1120, H: 650, rx: 292, ry: 214, ox: 405, oy: 300, cr: 98, wrap: 18, fs: 1.12, narrow: false };
     L.cx = L.W / 2; L.cy = narrow ? L.H / 2 + 6 : 330;
     var n = DATA.directions.length;
     DATA.directions.forEach(function (d, i) {
@@ -83,8 +83,8 @@
     var core = el("g", { class: "rp-core" }, gNodes);
     el("circle", { cx: L.cx, cy: L.cy, r: L.cr + 10, class: "rp-core-halo" }, core);
     el("circle", { cx: L.cx, cy: L.cy, r: L.cr, class: "rp-core-disc" }, core);
-    var lines = wrap(DATA.core || DATA.identity, DATA.core ? 9 : 16), lh = 24 * L.fs;
-    var t = el("text", { x: L.cx, y: L.cy - (lines.length - 1) * lh / 2 + 7 * L.fs, class: "rp-core-text", "text-anchor": "middle" }, core);
+    var coreFs = L.narrow ? 23 : 22, lines = wrap(DATA.core || DATA.identity, 13), lh = coreFs * 1.22;
+    var t = el("text", { x: L.cx, y: L.cy - (lines.length - 1) * lh / 2 + coreFs * 0.35, class: "rp-core-text", "text-anchor": "middle", style: "font-size:" + coreFs + "px" }, core);
     lines.forEach(function (ln, i) { var s = el("tspan", { x: L.cx, dy: i ? lh : 0 }, t); s.textContent = ln; });
 
     // edges: centre -> directions

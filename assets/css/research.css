@@ -815,8 +815,9 @@ html[data-theme="dark"] .rp [style*="--c"] {
 /* current research + project cards */
 .rp-current {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  grid-template-columns: 1fr;
   gap: 1.75rem;
+  max-width: 52rem;
 }
 .rp-now {
   border-left: 2px solid var(--col);
@@ -864,4 +865,9 @@ html[data-theme="dark"] .rp [style*="--c"] {
   background: var(--col);
   margin-right: 0.3rem;
   vertical-align: 1px;
+}
+
+.rp-aff a.rp-adv {
+  color: var(--global-theme-color);
+  font-weight: 700;
 }
